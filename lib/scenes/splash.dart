@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:tpexplorer/tapah/class.dart' as tapah;
+import 'package:tpexplorer/tapah/enum.dart' as tapah;
+
 class SplashWidget extends StatefulWidget {
 	const SplashWidget({super.key});
 
@@ -7,7 +10,7 @@ class SplashWidget extends StatefulWidget {
 	State<SplashWidget> createState() => SplashState();
 }
 
-class SplashState extends State<SplashWidget> {
+class SplashState extends State<SplashWidget> with tapah.Callback {
 	@override
 	void initState() {
 		super.initState();
@@ -17,6 +20,13 @@ class SplashState extends State<SplashWidget> {
 			if (!mounted) return;
 			Navigator.of(context).pushReplacementNamed('/mainpage');
 		});
+		initCallback(tapah.SceneID.splash);
+	}
+
+	@override
+	void dispose() {
+		uninitCallback();
+		super.dispose();
 	}
 
 	@override

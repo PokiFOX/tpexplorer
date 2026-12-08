@@ -10,10 +10,15 @@ class TPExplorerApp extends StatelessWidget {
 	Widget build(BuildContext context) {
 		return MaterialApp(
 			title: 'Tapah Explorer',
-			home: scenes.SplashWidget(key: GlobalKey()),
+			theme: ThemeData(
+				brightness: Brightness.light,
+				scaffoldBackgroundColor: Colors.white,
+				colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0078D4), brightness: Brightness.light),
+			),
+			home: const scenes.SplashWidget(),
 			routes: {
-				'/splash': (context) => scenes.SplashWidget(key: GlobalKey()),
-				'/mainpage': (context) => scenes.MainPageWidget(key: GlobalKey()),
+				'/splash': (context) => const scenes.SplashWidget(),
+				'/mainpage': (context) => const scenes.MainPageWidget(),
 			},
 		);
 	}

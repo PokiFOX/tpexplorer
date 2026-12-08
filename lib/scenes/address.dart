@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+
+import 'package:tpexplorer/tapah/class.dart' as tapah;
+import 'package:tpexplorer/tapah/enum.dart' as tapah;
+
+class AddressWidget extends StatefulWidget {
+	const AddressWidget({super.key});
+
+	@override
+	State<AddressWidget> createState() => AddressState();
+}
+
+class AddressState extends State<AddressWidget> with tapah.Callback {
+	@override
+	void initState() {
+		super.initState();
+		initCallback(tapah.SceneID.address);
+	}
+
+	@override
+	void dispose() {
+		uninitCallback();
+		super.dispose();
+	}
+
+	@override
+	Widget build(BuildContext context) {
+		return DecoratedBox(
+			decoration: BoxDecoration(
+				color: Colors.white,
+				borderRadius: BorderRadius.circular(4),
+				border: Border.all(color: Colors.grey,),
+			),
+			child: Padding(
+				padding: const EdgeInsets.symmetric(horizontal: 10),
+			),
+		);
+	}
+}

@@ -5,6 +5,7 @@ import 'package:tpexplorer/tapah/enum.dart';
 class EventInfo {
 	SceneID sceneid = SceneID.none;
 	late Key key;
+	int count = 1;
 	Map<EventType, Function> list = {};
 	EventInfo(this.sceneid, this.key);
 	void add(EventType event, Function function) {
@@ -16,19 +17,26 @@ class EventInfo {
 }
 
 class EventManager {
-	static final EventManager _singleten = EventManager._internal();
+	static final EventManager singleten = EventManager.internal();
 
 	Map<SceneID, EventInfo> eventmap = {};
-	EventManager._internal();
+	EventManager.internal();
 	factory EventManager() {
-		return _singleten;
+		return singleten;
 	}
 	void init(SceneID sceneid, Key key) {
-		if (eventmap.containsKey(sceneid)) return;
+		final EventInfo? info = eventmap[sceneid];
+		if (info != null) {
+			info.count += 1;
+			return;
+		}
 		eventmap[sceneid] = EventInfo(sceneid, key);
 	}
 	void uninit(SceneID sceneid) {
-		eventmap.remove(sceneid);
+		final EventInfo? info = eventmap[sceneid];
+		if (info == null) return;
+		info.count -= 1;
+		if (info.count <= 0) eventmap.remove(sceneid);
 	}
 	void add(SceneID sceneid, EventType event, Function function) {
 		if (eventmap.containsKey(sceneid) == false) return;
@@ -61,9 +69,10 @@ class EventManager {
 
 mixin class Callback {
 	SceneID sceneid = SceneID.none;
-	void initCallback (SceneID sceneid, Key key) {
+	final GlobalKey sceneKey = GlobalKey();
+	void initCallback(SceneID sceneid) {
 		this.sceneid = sceneid;
-		EventManager().init(sceneid, key);
+		EventManager().init(sceneid, sceneKey);
 	}
 	void uninitCallback() {
 		EventManager().uninit(sceneid);

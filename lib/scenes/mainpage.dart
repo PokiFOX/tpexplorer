@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:tpexplorer/tapah/class.dart' as tapah;
+import 'package:tpexplorer/tapah/enum.dart' as tapah;
+import 'package:tpexplorer/scenes/directory.dart' as scenes;
+
 class MainPageWidget extends StatefulWidget {
 	const MainPageWidget({super.key});
 
@@ -7,27 +11,24 @@ class MainPageWidget extends StatefulWidget {
 	State<MainPageWidget> createState() => MainPageState();
 }
 
-class MainPageState extends State<MainPageWidget> {
+class MainPageState extends State<MainPageWidget> with tapah.Callback {
 	@override
 	void initState() {
 		super.initState();
+		initCallback(tapah.SceneID.mainpage);
 	}
 
 	@override
 	void dispose() {
+		uninitCallback();
 		super.dispose();
 	}
-
 
 	@override
 	Widget build(BuildContext context) {
 		return Scaffold(
-			appBar: AppBar(
-				title: Text('Tapah Explorer'),
-			),
-			body: Center(
-				child: Text('Tapah Explorer'),
-			),
+			backgroundColor: Colors.white,
+			body: const scenes.DirectoryWidget(),
 		);
 	}
 }
