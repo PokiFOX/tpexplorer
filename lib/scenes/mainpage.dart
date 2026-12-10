@@ -27,8 +27,11 @@ class MainPageState extends State<MainPageWidget> with tapah.Callback {
 	@override
 	Widget build(BuildContext context) {
 		return Scaffold(
-			backgroundColor: Colors.white,
-			body: const scenes.DirectoryWidget(),
+			backgroundColor: Colors.grey[200],
+			body: Padding(
+				padding: const EdgeInsets.only(top: 8),
+				child: scenes.DirectoryWidget(),
+			),
 		);
 	}
 }

@@ -61,12 +61,14 @@ class DirectoryPage extends StatelessWidget {
 		return Column(
 			children: [
 				const scenes.NavigatorWidget(),
+				Divider(height: 1, color: Colors.grey[400]!,),
 				const scenes.ActionWidget(),
+				Divider(height: 1, color: Colors.grey[400]!,),
 				Expanded(
 					child: Row(
 						children: [
-							const SizedBox(width: 248, child: ColoredBox(color: Colors.white)),
-							const ColoredBox(color: Color(0xFFE5E5E5), child: SizedBox(width: 1)),
+							const SizedBox(width: 250, child: ColoredBox(color: Colors.white)),
+							ColoredBox(color: Colors.grey[600]!, child: SizedBox(width: 1)),
 							Expanded(
 								child: ColoredBox(
 									color: Colors.white,
@@ -74,7 +76,7 @@ class DirectoryPage extends StatelessWidget {
 										alignment: Alignment.topLeft,
 										child: Padding(
 											padding: const EdgeInsets.all(12),
-											child: Text(path.root, style: const TextStyle(fontSize: 13, color: Color(0xFF1F1F1F))),
+											child: Text(path.root, style: const TextStyle(fontSize: 13, color: Colors.black)),
 										),
 									),
 								),

@@ -28,19 +28,19 @@ class SearchState extends State<SearchWidget> with tapah.Callback {
 	Widget build(BuildContext context) {
 		return SizedBox(
 			width: 240,
-			height: 40,
+			height: 36,
 			child: DecoratedBox(
 				decoration: BoxDecoration(
 					color: Colors.white,
 					borderRadius: BorderRadius.circular(4),
-					border: Border.all(color: Colors.grey),
+					border: Border.all(color: Colors.grey[50]!,),
 				),
 				child: Padding(
 					padding: const EdgeInsets.symmetric(horizontal: 10),
 					child: Row(
 						crossAxisAlignment: CrossAxisAlignment.center,
 						children: [
-							const Icon(CupertinoIcons.search,),
+							const Icon(CupertinoIcons.search, size: 18),
 							const SizedBox(width: 6),
 							Expanded(
 								child: Center(

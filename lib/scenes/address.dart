@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
+import 'package:tpexplorer/logic/directory.dart' as logic;
 
 class AddressWidget extends StatefulWidget {
 	const AddressWidget({super.key});
@@ -27,17 +28,19 @@ class AddressState extends State<AddressWidget> with tapah.Callback {
 	@override
 	Widget build(BuildContext context) {
 		return Container(
-			height: 40,
+			height: 36,
 			decoration: BoxDecoration(
 				color: Colors.white,
 				borderRadius: BorderRadius.circular(4),
-				border: Border.all(color: Colors.grey,),
+				border: Border.all(color: Colors.grey[50]!,),
 			),
 			child: Padding(
 				padding: const EdgeInsets.symmetric(horizontal: 10),
 				child: Row(
 					children: [
-						Icon(CupertinoIcons.home),
+						Icon(CupertinoIcons.device_laptop, size: 18),
+						SizedBox(width: 6),
+						Text(logic.current?.root ?? '', style: TextStyle(fontSize: 13, color: Colors.black),),
 					],
 				),
 			),
