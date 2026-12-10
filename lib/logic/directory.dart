@@ -10,6 +10,10 @@ class Directory {
 		if (list.length == 1) return ['/'];
 		return list.sublist(1);
 	}
+
+	List<String> segments() {
+		return pathlist().where((String part) => part.isNotEmpty).toList();
+	}
 }
 
 List<Directory> tabs = [Directory()];

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
 import 'package:tpexplorer/logic/directory.dart' as logic;
+import 'package:tpexplorer/widgets/foldericon.dart' as widgets;
 
 class TabCtrlWidget extends StatefulWidget {
 	const TabCtrlWidget({super.key});
@@ -49,6 +50,8 @@ class TabCtrlState extends State<TabCtrlWidget> with tapah.Callback {
 										padding: const EdgeInsets.only(left: 10, right: 10,),
 										child: Row(
 											children: [
+												widgets.FolderIcon(path: logic.tabs[index].root),
+												const SizedBox(width: 6),
 												Center(
 													child: Text(logic.tabs[index].pathlist().last, style: const TextStyle(fontSize: 13, color: Colors.black)),
 												),
