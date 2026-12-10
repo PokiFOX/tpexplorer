@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/class.dart' as tapah;
@@ -27,7 +28,7 @@ class SearchState extends State<SearchWidget> with tapah.Callback {
 	Widget build(BuildContext context) {
 		return SizedBox(
 			width: 240,
-			height: 32,
+			height: 40,
 			child: DecoratedBox(
 				decoration: BoxDecoration(
 					color: Colors.white,
@@ -36,6 +37,36 @@ class SearchState extends State<SearchWidget> with tapah.Callback {
 				),
 				child: Padding(
 					padding: const EdgeInsets.symmetric(horizontal: 10),
+					child: Row(
+						crossAxisAlignment: CrossAxisAlignment.center,
+						children: [
+							const Icon(CupertinoIcons.search,),
+							const SizedBox(width: 6),
+							Expanded(
+								child: Center(
+									child: TextField(
+										cursorHeight: 16,
+										style: const TextStyle(
+											fontSize: 13,
+											height: 1,
+											leadingDistribution: TextLeadingDistribution.even,
+										),
+										strutStyle: const StrutStyle(
+											fontSize: 13,
+											height: 1,
+											forceStrutHeight: true,
+											leadingDistribution: TextLeadingDistribution.even,
+										),
+										decoration: const InputDecoration(
+											isCollapsed: true,
+											border: InputBorder.none,
+											contentPadding: EdgeInsets.zero,
+										),
+									),
+								),
+							),
+						],
+					),
 				),
 			),
 		);

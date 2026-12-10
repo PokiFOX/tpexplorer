@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/enum.dart';
@@ -86,4 +87,21 @@ mixin class Callback {
 	void callback(SceneID sceneid, EventType event, [List<dynamic>? param]) {
 		EventManager().call(sceneid, event, param);
 	}
+}
+
+final class Passwd extends Struct {
+	external Pointer<Char> pwName;
+	external Pointer<Char> pwPasswd;
+	@Uint32()
+	external int pwUid;
+	@Uint32()
+	external int pwGid;
+	@Long()
+	external int pwChange;
+	external Pointer<Char> pwClass;
+	external Pointer<Char> pwGecos;
+	external Pointer<Char> pwDir;
+	external Pointer<Char> pwShell;
+	@Long()
+	external int pwExpire;
 }

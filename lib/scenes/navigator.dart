@@ -28,24 +28,25 @@ class NavigatorState extends State<NavigatorWidget> with tapah.Callback {
 
 	@override
 	Widget build(BuildContext context) {
-		return const ColoredBox(
+		return Container(
+			height: 50,
 			color: Color(0xFFF9F9F9),
-			child: SizedBox(
-				height: 46,
-				child: Padding(
-					padding: EdgeInsets.symmetric(horizontal: 8),
-					child: Row(
-						children: [
-							Icon(CupertinoIcons.arrow_left),
-							Icon(CupertinoIcons.arrow_right),
-							Icon(CupertinoIcons.arrow_up),
-							Icon(Icons.refresh),
-							SizedBox(width: 6),
-							Expanded(child: scenes.AddressWidget(),),
-							SizedBox(width: 8),
-							scenes.SearchWidget(),
-						],
-					),
+			child: Padding(
+				padding: EdgeInsets.symmetric(horizontal: 8),
+				child: Row(
+					children: [
+						Icon(CupertinoIcons.arrow_left),
+						SizedBox(width: 10),
+						Icon(CupertinoIcons.arrow_right),
+						SizedBox(width: 10),
+						Icon(CupertinoIcons.arrow_up),
+						SizedBox(width: 10),
+						Icon(Icons.refresh),
+						SizedBox(width: 10),
+						Expanded(child: scenes.AddressWidget(),),
+						SizedBox(width: 10),
+						scenes.SearchWidget(),
+					],
 				),
 			),
 		);

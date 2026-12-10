@@ -1,8 +1,9 @@
-class Directory {
-	Directory(this.root);
+import 'package:tpexplorer/tapah/function.dart' as tapah;
 
-	final String root;
+class Directory {
+	Directory();
+	String root = tapah.getHomeDirectory();
 }
 
-List<Directory> tabs = [Directory('此电脑')];
+List<Directory> tabs = [Directory()];
 Directory? current;

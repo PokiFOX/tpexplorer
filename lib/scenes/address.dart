@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/class.dart' as tapah;
@@ -25,7 +26,8 @@ class AddressState extends State<AddressWidget> with tapah.Callback {
 
 	@override
 	Widget build(BuildContext context) {
-		return DecoratedBox(
+		return Container(
+			height: 40,
 			decoration: BoxDecoration(
 				color: Colors.white,
 				borderRadius: BorderRadius.circular(4),
@@ -33,6 +35,11 @@ class AddressState extends State<AddressWidget> with tapah.Callback {
 			),
 			child: Padding(
 				padding: const EdgeInsets.symmetric(horizontal: 10),
+				child: Row(
+					children: [
+						Icon(CupertinoIcons.home),
+					],
+				),
 			),
 		);
 	}

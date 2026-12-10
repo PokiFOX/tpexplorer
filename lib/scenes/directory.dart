@@ -33,32 +33,11 @@ class DirectoryState extends State<DirectoryWidget> with tapah.Callback {
 		setState(() => current = index);
 	}
 
-	void addTab() {
-		setState(() {
-			final logic.Directory tab = logic.Directory('新标签');
-			logic.tabs.add(tab);
-			logic.current = tab;
-			current = logic.tabs.length - 1;
-		});
-	}
-
-	void closeTab(int index) {
-		if (logic.tabs.length == 1) return;
-		setState(() {
-			logic.tabs.removeAt(index);
-			if (current > index) {
-				current -= 1;
-			} else if (current >= logic.tabs.length) {
-				current = logic.tabs.length - 1;
-			}
-		});
-	}
-
 	@override
 	Widget build(BuildContext context) {
 		return Column(
 			children: [
-				scenes.TabCtrlWidget(onAdd: addTab),
+				const scenes.TabCtrlWidget(),
 				Expanded(
 					child: IndexedStack(
 						index: current,
