@@ -105,3 +105,11 @@ final class Passwd extends Struct {
 	@Long()
 	external int pwExpire;
 }
+
+class SidebarEntry {
+	const SidebarEntry({required this.name, this.path, this.color});
+
+	final String name;
+	final String? path;
+	final int? color;
+}

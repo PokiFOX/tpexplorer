@@ -8,7 +8,9 @@ class MaterialButton extends StatelessWidget {
 		this.padding,
 		this.color,
 		this.hover,
+		this.focus,
 		this.borderRadius,
+		this.selected,
 	});
 
 	final Widget child;
@@ -16,12 +18,18 @@ class MaterialButton extends StatelessWidget {
 	final EdgeInsetsGeometry? padding;
 	final Color? color;
 	final Color? hover;
+	final Color? focus;
 	final double? borderRadius;
+	final bool? selected;
 
 	@override
 	Widget build(BuildContext context) {
+		Color color = this.color ?? Colors.white;
+		if (selected == true) {
+			color = focus ?? Colors.grey[300]!;
+		}
 		return Material(
-			color: color ?? Colors.white,
+			color: color,
 			child: InkWell(
 				onTap: onTap,
 				borderRadius: BorderRadius.circular(borderRadius ?? 5),

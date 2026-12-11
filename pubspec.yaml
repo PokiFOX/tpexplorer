@@ -11,8 +11,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+  bonsoir: ^7.1.5
   cupertino_icons: ^1.0.8
   dio: ^5.9.0
+  disk_kit: ^1.2.3
 
 dev_dependencies:
   flutter_test:

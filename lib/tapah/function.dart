@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:ffi';
 import 'dart:io' show Platform;
+
+import 'package:bonsoir/bonsoir.dart';
 import 'package:flutter/services.dart';
 
 import 'package:tpexplorer/tapah/class.dart';
@@ -35,4 +38,68 @@ Future<Uint8List?> getFolderIcon(String path) {
 			return null;
 		}
 	});
+}
+
+Future<void> getFavoriteFolders() async {
+	if (favoriteFolders.isNotEmpty) return;
+	try {
+		final Object? raw = await sidebarChannel.invokeMethod<Object>('load');
+		if (raw is! Map || favoriteFolders.isNotEmpty) return;
+		for (final SidebarEntry entry in sidebarEntries(raw['favorites'])) {
+			final String? path = entry.path;
+			if (path == null) continue;
+			favoriteFolders.add(entry);
+		}
+		sidebarTags.addAll(sidebarEntries(raw['tags']));
+	} catch (error) {
+		return;
+	}
+}
+
+List<SidebarEntry> sidebarEntries(Object? raw) {
+	if (raw is! List) return <SidebarEntry>[];
+	final List<SidebarEntry> entries = <SidebarEntry>[];
+	for (final Object? entry in raw) {
+		if (entry is! Map) continue;
+		final Object? name = entry['name'];
+		if (name is! String || name.isEmpty) continue;
+		final Object? path = entry['path'];
+		final Object? color = entry['color'];
+		entries.add(SidebarEntry(
+			name: name,
+			path: path is String && path.isNotEmpty ? path : null,
+			color: color is int ? color : null,
+		));
+	}
+	return entries;
+}
+
+Future<void> getComputers() async {
+	if (computers.isNotEmpty) return;
+	final BonsoirDiscovery discovery = BonsoirDiscovery(type: '_smb._tcp', printLogs: false);
+	StreamSubscription<BonsoirDiscoveryEvent>? subscription;
+	try {
+		await discovery.initialize();
+		final Set<String> names = <String>{};
+		subscription = discovery.eventStream?.listen((BonsoirDiscoveryEvent event) {
+			if (event is BonsoirDiscoveryServiceFoundEvent) {
+				final String name = event.service.name;
+				if (name.isNotEmpty) names.add(name);
+			}
+		});
+		await discovery.start();
+		await Future<void>.delayed(const Duration(seconds: 2));
+		await subscription?.cancel();
+		subscription = null;
+		await discovery.stop();
+		if (computers.isNotEmpty) return;
+		computers.addAll(names);
+	} catch (error) {
+		await subscription?.cancel();
+		try {
+			await discovery.stop();
+		} catch (stopError) {
+			return;
+		}
+	}
 }
