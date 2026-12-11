@@ -258,13 +258,32 @@ class FolderState extends State<FolderWidget> with tapah.Callback {
 									child: Container(
 										width: 12,
 										height: 12,
-										decoration: BoxDecoration(color: tagColor(entry.color ?? 0), shape: BoxShape.circle),
+										decoration: BoxDecoration(
+											color: entry.color == null || entry.color == 0 ? null : tagColor(entry.color ?? 0),
+											shape: BoxShape.circle,
+											border: entry.color == null || entry.color == 0 ? Border.all(color: const Color(0xFF8E8E93), width: 1.2) : null,
+										),
 									),
 								),
 								const SizedBox(width: 8),
 								Expanded(
 									child: Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Colors.black)),
 								),
+							],
+						),
+					),
+					widgets.MaterialButton(
+						padding: EdgeInsets.fromLTRB(20, 10, 20, 10),
+						onTap: () {},
+						child: Row(
+							children: [
+								SizedBox(
+									width: 18,
+									height: 18,
+									child: Icon(Icons.power_settings_new, size: 16, color: Color(0xFF8E8E93)),
+								),
+								const SizedBox(width: 8),
+								Text('所有标签...', style: TextStyle(fontSize: 13, color: Colors.black)),
 							],
 						),
 					),

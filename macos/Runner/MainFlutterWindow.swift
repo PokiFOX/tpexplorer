@@ -150,16 +150,30 @@ func userFavoritePaths() -> [String] {
 }
 
 func tagEntries() -> [[String: Any]] {
-	let names = UserDefaults.standard.persistentDomain(forName: "com.apple.finder")?["FavoriteTagNames"] as? [String] ?? []
-	let colors = [0, 6, 7, 5, 2, 4, 3, 1]
+	guard let created = LSSharedFileListCreate(nil, "com.apple.LSSharedFileList.ProjectsItems" as CFString, nil) else {
+		return []
+	}
+	let list = created.takeRetainedValue()
+	var seed: UInt32 = 0
+	guard let snapshot = LSSharedFileListCopySnapshot(list, &seed) else {
+		return []
+	}
+	let items = snapshot.takeRetainedValue() as NSArray
 	var entries: [[String: Any]] = []
-	for (index, name) in names.enumerated() {
+	for case let item as LSSharedFileListItem in items {
+		let name = LSSharedFileListItemCopyDisplayName(item).takeRetainedValue() as String
 		if name.isEmpty {
 			continue
 		}
+		if let showing = LSSharedFileListItemCopyProperty(item, "kLSSharedTagFileListItemShowing" as CFString)?.takeRetainedValue() as? NSNumber, showing.intValue == 0 {
+			continue
+		}
+		if let hidden = LSSharedFileListItemCopyProperty(item, kLSSharedFileListItemHidden.takeUnretainedValue())?.takeRetainedValue() as? NSNumber, hidden.boolValue {
+			continue
+		}
 		var entry: [String: Any] = ["name": name]
-		if index < colors.count {
-			entry["color"] = colors[index]
+		if let label = LSSharedFileListItemCopyProperty(item, "kLSSharedTagFileListItemLabel" as CFString)?.takeRetainedValue() as? NSNumber, label.intValue > 0 {
+			entry["color"] = label.intValue
 		}
 		entries.append(entry)
 	}
