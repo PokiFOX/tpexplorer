@@ -3,6 +3,7 @@ import 'dart:ffi';
 import 'dart:io' show Platform;
 
 import 'package:bonsoir/bonsoir.dart';
+import 'package:disk_kit/disk_kit.dart';
 import 'package:flutter/services.dart';
 
 import 'package:tpexplorer/tapah/class.dart';
@@ -72,6 +73,37 @@ List<SidebarEntry> sidebarEntries(Object? raw) {
 		));
 	}
 	return entries;
+}
+
+Future<void> getLocations() async {
+	if (locations.isNotEmpty) return;
+	try {
+		final List<DiskInfo> disks = await const DiskKit().getDisks();
+		final Set<String> seen = <String>{};
+		final List<SidebarEntry> internal = <SidebarEntry>[];
+		final List<SidebarEntry> external = <SidebarEntry>[];
+		const List<String> hidden = <String>['Preboot', 'Recovery', 'VM', 'Update', 'xART', 'xarts', 'Hardware', 'iSCPreboot'];
+		for (final DiskInfo disk in disks) {
+			final String? path = disk.volumePath;
+			if (path == null || path.isEmpty || !seen.add(path)) continue;
+			final String? volumeName = disk.volumeName;
+			final String name = (volumeName != null && volumeName.isNotEmpty) ? volumeName : (disk.name ?? path);
+			if (hidden.contains(name) || name.endsWith(' - Data')) continue;
+			if (path.startsWith('/System') || path.startsWith('/Library') || path.startsWith('/private') || path.contains('tmp-mount-')) continue;
+			if (path != '/' && path.startsWith('/Volumes/') == false) continue;
+			final SidebarEntry entry = SidebarEntry(name: name, path: path);
+			if (disk.isInternal == true || path == '/') {
+				internal.add(entry);
+			} else {
+				external.add(entry);
+			}
+		}
+		if (locations.isNotEmpty) return;
+		locations.addAll(external);
+		locations.addAll(internal);
+	} catch (error) {
+		return;
+	}
 }
 
 Future<void> getComputers() async {

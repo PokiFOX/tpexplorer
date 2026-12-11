@@ -73,10 +73,6 @@ func folderIconPng(path: String) -> FlutterStandardTypedData? {
 final class SidebarLoader {
 	let result: FlutterResult
 	let favorites: [[String: Any]]
-	let tagQuery = NSMetadataQuery()
-	var tagObserver: NSObjectProtocol?
-	var tags: [[String: Any]] = []
-	var sent = false
 
 	init(result: @escaping FlutterResult) {
 		self.result = result
@@ -84,54 +80,9 @@ final class SidebarLoader {
 	}
 
 	func start() {
-		tagQuery.searchScopes = [NSMetadataQueryUserHomeScope]
-		tagQuery.predicate = NSPredicate(format: "kMDItemUserTags == '*'")
-		tagQuery.valueListAttributes = ["kMDItemUserTags"]
-		tagObserver = NotificationCenter.default.addObserver(
-			forName: .NSMetadataQueryDidFinishGathering,
-			object: tagQuery,
-			queue: .main
-		) { [weak self] _ in
-			self?.finishTags()
-		}
-		DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
-			self?.send()
-		}
-		if !tagQuery.start() {
-			finishTags()
-		}
-	}
-
-	func finishTags() {
-		if sent {
-			return
-		}
-		tagQuery.disableUpdates()
-		tags = tagEntries(from: tagQuery)
-		tagQuery.stop()
-		if let tagObserver {
-			NotificationCenter.default.removeObserver(tagObserver)
-			self.tagObserver = nil
-		}
-		send()
-	}
-
-	func send() {
-		if sent {
-			return
-		}
-		sent = true
-		if tags.isEmpty && !tagQuery.valueLists.isEmpty {
-			tags = tagEntries(from: tagQuery)
-		}
-		if let tagObserver {
-			NotificationCenter.default.removeObserver(tagObserver)
-			self.tagObserver = nil
-		}
-		tagQuery.stop()
 		result([
 			"favorites": favorites,
-			"tags": tags,
+			"tags": tagEntries(),
 		])
 		sidebarLoader = nil
 	}
@@ -198,25 +149,19 @@ func userFavoritePaths() -> [String] {
 	return paths
 }
 
-func tagEntries(from query: NSMetadataQuery) -> [[String: Any]] {
+func tagEntries() -> [[String: Any]] {
+	let names = UserDefaults.standard.persistentDomain(forName: "com.apple.finder")?["FavoriteTagNames"] as? [String] ?? []
+	let colors = [0, 6, 7, 5, 2, 4, 3, 1]
 	var entries: [[String: Any]] = []
-	var seen = Set<String>()
-	for pair in query.valueLists {
-		for tuple in pair.value {
-			guard let raw = tuple.value as? String else {
-				continue
-			}
-			let parts = raw.split(separator: "\n", omittingEmptySubsequences: false)
-			let name = String(parts.first ?? "")
-			if name.isEmpty || !seen.insert(name).inserted {
-				continue
-			}
-			var entry: [String: Any] = ["name": name]
-			if parts.count > 1, let color = Int(parts[1]) {
-				entry["color"] = color
-			}
-			entries.append(entry)
+	for (index, name) in names.enumerated() {
+		if name.isEmpty {
+			continue
 		}
+		var entry: [String: Any] = ["name": name]
+		if index < colors.count {
+			entry["color"] = colors[index]
+		}
+		entries.append(entry)
 	}
 	return entries
 }

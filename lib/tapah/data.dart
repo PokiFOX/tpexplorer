@@ -8,5 +8,6 @@ Dio dio = Dio();
 GlobalKey<NavigatorState>? globalkey = GlobalKey();
 final Map<String, Future<Uint8List?>> folderIconTasks = {};
 List<SidebarEntry> favoriteFolders = <SidebarEntry>[];
+List<SidebarEntry> locations = <SidebarEntry>[];
 List<SidebarEntry> sidebarTags = <SidebarEntry>[];
 List<String> computers = <String>[];
