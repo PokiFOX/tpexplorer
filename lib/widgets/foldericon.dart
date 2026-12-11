@@ -1,29 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-MethodChannel iconChannel = MethodChannel('tpexplorer/icon');
-final Map<String, Future<Uint8List?>> folderIconTasks = {};
-
-Future<Uint8List?> folderIcon(String path) {
-	return folderIconTasks.putIfAbsent(path, () async {
-		try {
-			return await iconChannel.invokeMethod<Uint8List>('folder', path);
-		} catch (error) {
-			return null;
-		}
-	});
-}
+import 'package:tpexplorer/tapah/function.dart' as tapah;
 
 class FolderIcon extends StatelessWidget {
 	const FolderIcon({super.key, required this.path});
 
 	final String path;
 
-
 	@override
 	Widget build(BuildContext context) {
 		return FutureBuilder<Uint8List?>(
-			future: folderIcon(path),
+			future: tapah.getFolderIcon(path),
 			builder: (BuildContext context, AsyncSnapshot<Uint8List?> snapshot) {
 				final Uint8List? bytes = snapshot.data;
 				if (bytes == null) {
