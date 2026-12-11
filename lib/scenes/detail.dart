@@ -14,7 +14,7 @@ class DetailPage extends StatelessWidget {
 	Widget build(BuildContext context) {
 		return Column(
 			children: [
-				const scenes.NavigatorWidget(),
+				scenes.NavigatorWidget(),
 				Divider(height: 1, color: Colors.grey[400]!,),
 				const scenes.ActionWidget(),
 				Divider(height: 1, color: Colors.grey[400]!,),
@@ -30,7 +30,7 @@ class DetailPage extends StatelessWidget {
 										alignment: Alignment.topLeft,
 										child: Padding(
 											padding: const EdgeInsets.all(12),
-											child: Text(path.root, style: const TextStyle(fontSize: 13, color: Colors.black)),
+											child: Text(path.root.isNotEmpty ? path.root : path.title, style: const TextStyle(fontSize: 13, color: Colors.black)),
 										),
 									),
 								),

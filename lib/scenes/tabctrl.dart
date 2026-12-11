@@ -50,10 +50,10 @@ class TabCtrlState extends State<TabCtrlWidget> with tapah.Callback {
 										padding: const EdgeInsets.only(left: 10, right: 10,),
 										child: Row(
 											children: [
-												widgets.FolderIcon(path: logic.tabs[index].root),
+												logic.tabs[index].root.isEmpty ? const Icon(Icons.folder_outlined, size: 16, color: Colors.black) : widgets.FolderIcon(path: logic.tabs[index].root),
 												const SizedBox(width: 6),
 												Center(
-													child: Text(logic.tabs[index].pathlist().last, style: const TextStyle(fontSize: 13, color: Colors.black)),
+													child: Text(logic.tabs[index].title.isNotEmpty ? logic.tabs[index].title : logic.tabs[index].pathlist().last, style: const TextStyle(fontSize: 13, color: Colors.black)),
 												),
 												if (logic.tabs.length > 1) IconButton(
 													onPressed: () {

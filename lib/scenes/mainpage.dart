@@ -18,6 +18,10 @@ class MainPageState extends State<MainPageWidget> with tapah.Callback {
 	void initState() {
 		super.initState();
 		initCallback(tapah.SceneID.mainpage);
+		addCallback(tapah.EventType.selectfolder, () {
+			if (mounted == false) return;
+			setState(() {});
+		});
 	}
 
 	@override
@@ -26,24 +30,20 @@ class MainPageState extends State<MainPageWidget> with tapah.Callback {
 		super.dispose();
 	}
 
-	int current = 0;
-
-	void selectTab(int index) {
-		setState(() => current = index);
-	}
-
 	@override
 	Widget build(BuildContext context) {
+		final logic.Directory shown = logic.current ?? logic.tabs.first;
+		final int index = logic.tabs.indexOf(shown);
 		return Scaffold(
 			backgroundColor: Colors.grey[200],
 			body: Padding(
 				padding: const EdgeInsets.only(top: 8),
 				child: Column(
 					children: [
-						const scenes.TabCtrlWidget(),
+						scenes.TabCtrlWidget(),
 						Expanded(
 							child: IndexedStack(
-								index: current,
+								index: index < 0 ? 0 : index,
 								children: [
 									for (final tab in logic.tabs) scenes.DetailPage(key: ValueKey(tab), path: tab),
 								],

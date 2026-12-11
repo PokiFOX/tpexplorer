@@ -55,7 +55,7 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 						child: Icon(Icons.content_cut, size: 18, color: Colors.grey[600]!,),
 					),
 					const SizedBox(width: 8),
-						widgets.MaterialButton(
+					widgets.MaterialButton(
 						padding: EdgeInsets.all(8),
 						onTap: () {},
 						child: Icon(Icons.content_copy, size: 18, color: Colors.grey[600]!,),
@@ -67,19 +67,19 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 						child: Icon(Icons.content_paste, size: 18, color: Colors.grey[600]!,),
 					),
 					const SizedBox(width: 8),
-										widgets.MaterialButton(
+					widgets.MaterialButton(
 						padding: EdgeInsets.all(8),
 						onTap: () {},
 						child: Icon(Icons.drive_file_rename_outline, size: 18, color: Colors.grey[600]!,),
 					),
 					const SizedBox(width: 8),
-										widgets.MaterialButton(
+					widgets.MaterialButton(
 						padding: EdgeInsets.all(8),
 						onTap: () {},
 						child: Icon(Icons.share, size: 18, color: Colors.grey[600]!,),
 					),
 					const SizedBox(width: 8),
-										widgets.MaterialButton(
+					widgets.MaterialButton(
 						padding: EdgeInsets.all(8),
 						onTap: () {},
 						child: Icon(Icons.delete, size: 18, color: Colors.grey[600]!,),

@@ -12,4 +12,5 @@ enum SceneID {
 
 enum EventType {
 	none,
+	selectfolder,
 }
