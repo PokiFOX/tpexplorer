@@ -31,6 +31,23 @@ String getHomeDirectory() {
 	return readCString(passwd.ref.pwDir);
 }
 
+String dateText(int value) {
+	if (value <= 0) return '';
+	final DateTime time = DateTime.fromMillisecondsSinceEpoch(value);
+	final String month = time.month.toString().padLeft(2, '0');
+	final String day = time.day.toString().padLeft(2, '0');
+	final String hour = time.hour.toString().padLeft(2, '0');
+	final String minute = time.minute.toString().padLeft(2, '0');
+	return '${time.year}/$month/$day $hour:$minute';
+}
+
+String sizeText(int size) {
+	if (size < 1024) return '$size B';
+	if (size < 1024 * 1024) return '${(size / 1024).toStringAsFixed(0)} KB';
+	if (size < 1024 * 1024 * 1024) return '${(size / (1024 * 1024)).toStringAsFixed(1)} MB';
+	return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+}
+
 Future<Uint8List?> getFolderIcon(String path) {
 	return folderIconTasks.putIfAbsent(path, () async {
 		try {

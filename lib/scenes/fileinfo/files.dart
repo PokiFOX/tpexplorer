@@ -39,9 +39,9 @@ class FilesState extends State<FilesWidget> with tapah.Callback {
 			case logic.ViewMode.small:
 				child = scenes.FileIconWidget(size: logic.viewMode);
 			case logic.ViewMode.list:
-				child = const scenes.FileListWidget();
+				child = scenes.FileListWidget();
 			case logic.ViewMode.details:
-				child = const scenes.FileDetailsWidget();
+				child = scenes.FileDetailsWidget();
 			case logic.ViewMode.tiles:
 				child = const scenes.FileTilesWidget();
 			case logic.ViewMode.content:
