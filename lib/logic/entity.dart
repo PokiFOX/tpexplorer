@@ -3,7 +3,10 @@ import 'dart:io' as io;
 import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/logic/logic.dart';
+import 'package:tpexplorer/tapah/class.dart' as tapah;
+import 'package:tpexplorer/tapah/enum.dart' as tapah;
 import 'package:tpexplorer/tapah/function.dart' as tapah;
+import 'package:tpexplorer/widgets/foldericon.dart';
 
 class Entity {
 	Entity() {
@@ -81,6 +84,20 @@ class Entity {
 		}
 		entities = listed;
 		read = true;
+	}
+
+	void open(Entity child) {
+		type = child.type;
+		title = child.title;
+		root = child.root;
+		color = child.color;
+		icon = child.icon ?? (child.root.isEmpty ? null : FolderIcon(path: child.root, size: 18));
+		current = this;
+		child.load().then((_) {
+			entities = child.entities;
+			read = child.read;
+			tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
+		});
 	}
 
 	List<String> pathlist() {

@@ -126,6 +126,9 @@ class FileIconState extends State<FileIconWidget> {
 							selected = entity.root;
 						});
 					},
+					onDoubleTap: entity.type == logic.DirectoryType.folder ? () {
+						(logic.current ?? logic.tabs.first).open(entity);
+					} : null,
 					child: small ? Row(
 						children: [
 							widgets.FolderIcon(path: entity.root, size: side),

@@ -29,21 +29,6 @@ class FolderState extends State<FolderWidget> with tapah.Callback {
 		setState(() {});
 	}
 
-	void open(logic.Entity entry) {
-		final logic.Entity directory = logic.current ?? logic.tabs.first;
-		directory.type = entry.type;
-		directory.title = entry.title;
-		directory.root = entry.root;
-		directory.color = entry.color;
-		directory.icon = entry.icon;
-		logic.current = directory;
-		entry.load().then((_) {
-			directory.entities = entry.entities;
-			directory.read = entry.read;
-			tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
-		});
-	}
-
 	bool selected(logic.Entity entry) {
 		final logic.Entity directory = logic.current ?? logic.tabs.first;
 		if (directory.type != entry.type) return false;
@@ -79,7 +64,7 @@ class FolderState extends State<FolderWidget> with tapah.Callback {
 					) else widgets.MaterialButton(
 						padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
 						selected: selected(entry),
-						onTap: () => open(entry),
+						onTap: () => (logic.current ?? logic.tabs.first).open(entry),
 						child: Row(
 							children: [
 								entry.icon ?? const SizedBox(width: 18, height: 18),

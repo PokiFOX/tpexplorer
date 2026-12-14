@@ -5,6 +5,7 @@ class MaterialButton extends StatelessWidget {
 		super.key,
 		required this.child,
 		required this.onTap,
+		this.onDoubleTap,
 		this.padding,
 		this.color,
 		this.hover,
@@ -15,6 +16,7 @@ class MaterialButton extends StatelessWidget {
 
 	final Widget child;
 	final VoidCallback onTap;
+	final VoidCallback? onDoubleTap;
 	final EdgeInsetsGeometry? padding;
 	final Color? color;
 	final Color? hover;
@@ -32,6 +34,7 @@ class MaterialButton extends StatelessWidget {
 			color: color,
 			child: InkWell(
 				onTap: onTap,
+				onDoubleTap: onDoubleTap,
 				borderRadius: BorderRadius.circular(borderRadius ?? 5),
 				hoverColor: hover ?? Colors.grey[200],
 				child: Container(
