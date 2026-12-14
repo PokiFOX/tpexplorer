@@ -49,7 +49,7 @@ class MainPageState extends State<MainPageWidget> with tapah.Callback {
 							child: IndexedStack(
 								index: index < 0 ? 0 : index,
 								children: [
-									for (final tab in logic.tabs) scenes.DetailPage(key: ValueKey(tab), path: tab),
+									for (final tab in logic.tabs) scenes.DetailPage(key: ValueKey(tab)),
 								],
 							),
 						),

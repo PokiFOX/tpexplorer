@@ -7,9 +7,7 @@ import 'package:tpexplorer/scenes/folder.dart' as scenes;
 import 'package:tpexplorer/scenes/files.dart' as scenes;
 
 class DetailPage extends StatelessWidget {
-	const DetailPage({super.key, required this.path});
-
-	final logic.Directory path;
+	const DetailPage({super.key});
 
 	@override
 	Widget build(BuildContext context) {
@@ -24,7 +22,7 @@ class DetailPage extends StatelessWidget {
 						children: [
 							if (logic.viewShow[logic.ViewShow.navigation.index]) scenes.FolderWidget(),
 							if (logic.viewShow[logic.ViewShow.navigation.index]) VerticalDivider(width: 1, color: Colors.grey[400]!,),
-							scenes.FilesWidget(path: path),
+							scenes.FilesWidget(),
 						],
 					),
 				),
