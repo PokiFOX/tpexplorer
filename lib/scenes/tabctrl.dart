@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
-import 'package:tpexplorer/logic/directory.dart' as logic;
+import 'package:tpexplorer/logic/logic.dart' as logic;
+import 'package:tpexplorer/logic/entity.dart' as logic;
 import 'package:tpexplorer/widgets/foldericon.dart' as widgets;
 
 class TabCtrlWidget extends StatefulWidget {
@@ -59,7 +60,7 @@ class TabCtrlState extends State<TabCtrlWidget> with tapah.Callback {
 													onPressed: () {
 														if (logic.tabs.length == 1) return;
 														setState(() {
-															final logic.Directory removed = logic.tabs.removeAt(index);
+															final logic.Entity removed = logic.tabs.removeAt(index);
 															if (logic.current == removed) {
 																logic.current = logic.tabs[logic.current == removed ? logic.tabs.length - 1 : index];
 															}
@@ -77,7 +78,7 @@ class TabCtrlState extends State<TabCtrlWidget> with tapah.Callback {
 							IconButton(
 								onPressed: () {
 									setState(() {
-										final logic.Directory tab = logic.Directory();
+										final logic.Entity tab = logic.Entity();
 										logic.tabs.add(tab);
 										logic.current = tab;
 									});

@@ -4,9 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:tpexplorer/tapah/function.dart' as tapah;
 
 class FolderIcon extends StatelessWidget {
-	const FolderIcon({super.key, required this.path});
+	const FolderIcon({super.key, required this.path, this.size = 16});
 
 	final String path;
+	final double size;
 
 	@override
 	Widget build(BuildContext context) {
@@ -15,9 +16,9 @@ class FolderIcon extends StatelessWidget {
 			builder: (BuildContext context, AsyncSnapshot<Uint8List?> snapshot) {
 				final Uint8List? bytes = snapshot.data;
 				if (bytes == null) {
-					return Icon(Icons.folder, size: 16, color: Colors.grey[600]);
+					return Icon(Icons.folder, size: size, color: Colors.grey[600]);
 				}
-				return Image.memory(bytes, width: 16, height: 16, gaplessPlayback: true);
+				return Image.memory(bytes, width: size, height: size, gaplessPlayback: true, filterQuality: FilterQuality.medium);
 			},
 		);
 	}

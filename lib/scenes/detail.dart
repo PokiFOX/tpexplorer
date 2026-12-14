@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:tpexplorer/logic/directory.dart' as logic;
+import 'package:tpexplorer/logic/logic.dart' as logic;
 import 'package:tpexplorer/scenes/action.dart' as scenes;
 import 'package:tpexplorer/scenes/navigator.dart' as scenes;
 import 'package:tpexplorer/scenes/folder.dart' as scenes;
-import 'package:tpexplorer/scenes/files.dart' as scenes;
+import 'package:tpexplorer/scenes/fileinfo/files.dart' as scenes;
 
 class DetailPage extends StatelessWidget {
 	const DetailPage({super.key});

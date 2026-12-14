@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
-import 'package:tpexplorer/logic/directory.dart' as logic;
-import 'package:tpexplorer/scenes/filecontent.dart' as scenes;
-import 'package:tpexplorer/scenes/filedetails.dart' as scenes;
-import 'package:tpexplorer/scenes/fileicon.dart' as scenes;
-import 'package:tpexplorer/scenes/filelist.dart' as scenes;
-import 'package:tpexplorer/scenes/filetiles.dart' as scenes;
+import 'package:tpexplorer/logic/logic.dart' as logic;
+import 'package:tpexplorer/scenes/fileinfo/filecontent.dart' as scenes;
+import 'package:tpexplorer/scenes/fileinfo/filedetails.dart' as scenes;
+import 'package:tpexplorer/scenes/fileinfo/fileicon.dart' as scenes;
+import 'package:tpexplorer/scenes/fileinfo/filelist.dart' as scenes;
+import 'package:tpexplorer/scenes/fileinfo/filetiles.dart' as scenes;
 
 class FilesWidget extends StatefulWidget {
 	const FilesWidget({super.key});

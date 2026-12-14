@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
 import 'package:tpexplorer/tapah/function.dart' as tapah;
-import 'package:tpexplorer/logic/directory.dart' as logic;
+import 'package:tpexplorer/logic/entity.dart' as logic;
+import 'package:tpexplorer/logic/logic.dart' as logic;
 import 'package:tpexplorer/widgets/button.dart' as widgets;
 
 class FolderWidget extends StatefulWidget {
@@ -23,24 +24,28 @@ class FolderState extends State<FolderWidget> with tapah.Callback {
 
 	Future<void> loadPlaces() async {
 		await tapah.getFavoriteFolders();
-		await tapah.getLocations();
+		await logic.getLocations();
 		if (!mounted) return;
 		setState(() {});
 	}
 
-	void open(logic.Directory entry) {
-		final logic.Directory directory = logic.current ?? logic.tabs.first;
+	void open(logic.Entity entry) {
+		final logic.Entity directory = logic.current ?? logic.tabs.first;
 		directory.type = entry.type;
 		directory.title = entry.title;
 		directory.root = entry.root;
 		directory.color = entry.color;
 		directory.icon = entry.icon;
 		logic.current = directory;
-		tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
+		entry.load().then((_) {
+			directory.entities = entry.entities;
+			directory.read = entry.read;
+			tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
+		});
 	}
 
-	bool selected(logic.Directory entry) {
-		final logic.Directory directory = logic.current ?? logic.tabs.first;
+	bool selected(logic.Entity entry) {
+		final logic.Entity directory = logic.current ?? logic.tabs.first;
 		if (directory.type != entry.type) return false;
 		if (entry.root.isNotEmpty) return directory.root == entry.root;
 		if (entry.title.isNotEmpty) return directory.title == entry.title;
@@ -63,7 +68,7 @@ class FolderState extends State<FolderWidget> with tapah.Callback {
 				padding: const EdgeInsets.symmetric(horizontal: 2),
 				children: [
 					const SizedBox(height: 10),
-					for (final logic.Directory entry in logic.sidebars) if (entry.type == logic.DirectoryType.group) Padding(
+					for (final logic.Entity entry in logic.sidebars) if (entry.type == logic.DirectoryType.group) Padding(
 						padding: const EdgeInsets.only(top: 10),
 						child: Row(
 							children: [

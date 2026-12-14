@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import 'package:tpexplorer/logic/directory.dart' as logic;
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
+import 'package:tpexplorer/logic/logic.dart' as logic;
 import 'package:tpexplorer/widgets/button.dart' as widgets;
 
 class ActionWidget extends StatefulWidget {

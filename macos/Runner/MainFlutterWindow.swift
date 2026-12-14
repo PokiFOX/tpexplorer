@@ -16,11 +16,22 @@ class MainFlutterWindow: NSWindow {
 			binaryMessenger: flutterViewController.engine.binaryMessenger
 		)
 		iconChannel.setMethodCallHandler { call, result in
-			guard call.method == "folder", let path = call.arguments as? String else {
+			switch call.method {
+			case "folder":
+				guard let path = call.arguments as? String else {
+					result(FlutterMethodNotImplemented)
+					return
+				}
+				result(folderIconPng(path: path))
+			case "info":
+				guard let paths = call.arguments as? [String] else {
+					result(FlutterMethodNotImplemented)
+					return
+				}
+				result(fileInfos(paths: paths))
+			default:
 				result(FlutterMethodNotImplemented)
-				return
 			}
-			result(folderIconPng(path: path))
 		}
 		let sidebarChannel = FlutterMethodChannel(
 			name: "tpexplorer/sidebar",
@@ -41,12 +52,13 @@ class MainFlutterWindow: NSWindow {
 
 func folderIconPng(path: String) -> FlutterStandardTypedData? {
 	let image = NSWorkspace.shared.icon(forFile: path)
-	let side: CGFloat = 32
+	let side: CGFloat = 128
+	let pixels = 256
 	image.size = NSSize(width: side, height: side)
 	guard let rep = NSBitmapImageRep(
 		bitmapDataPlanes: nil,
-		pixelsWide: Int(side),
-		pixelsHigh: Int(side),
+		pixelsWide: pixels,
+		pixelsHigh: pixels,
 		bitsPerSample: 8,
 		samplesPerPixel: 4,
 		hasAlpha: true,
@@ -68,6 +80,37 @@ func folderIconPng(path: String) -> FlutterStandardTypedData? {
 		return nil
 	}
 	return FlutterStandardTypedData(bytes: png)
+}
+
+func mdText(_ item: MDItem, _ name: CFString) -> String {
+	guard let raw = MDItemCopyAttribute(item, name) else { return "" }
+	if let text = raw as? String { return text }
+	if let list = raw as? [String] { return list.joined(separator: ", ") }
+	return ""
+}
+
+func fileInfos(paths: [String]) -> [[String: Any]] {
+	paths.map { path in
+		let url = URL(fileURLWithPath: path)
+		let values = try? url.resourceValues(forKeys: [.creationDateKey, .tagNamesKey, .localizedTypeDescriptionKey])
+		let created = Int((values?.creationDate?.timeIntervalSince1970 ?? 0) * 1000)
+		let tags = (values?.tagNames ?? []).joined(separator: ", ")
+		let kind = values?.localizedTypeDescription ?? ""
+		var author = ""
+		var title = ""
+		if let item = MDItemCreate(kCFAllocatorDefault, path as CFString) {
+			author = mdText(item, kMDItemAuthors)
+			title = mdText(item, kMDItemTitle)
+		}
+		return [
+			"path": path,
+			"created": created,
+			"author": author,
+			"tag": tags,
+			"title": title,
+			"kind": kind,
+		]
+	}
 }
 
 final class SidebarLoader {

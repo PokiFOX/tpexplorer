@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
-import 'package:tpexplorer/logic/directory.dart' as logic;
+import 'package:tpexplorer/logic/logic.dart' as logic;
+import 'package:tpexplorer/logic/entity.dart' as logic;
 
 class AddressWidget extends StatefulWidget {
 	const AddressWidget({super.key});
@@ -26,7 +27,7 @@ class AddressState extends State<AddressWidget> with tapah.Callback {
 
 	@override
 	Widget build(BuildContext context) {
-		final logic.Directory? directory = logic.current ?? (logic.tabs.isEmpty ? null : logic.tabs.first);
+		final logic.Entity? directory = logic.current ?? (logic.tabs.isEmpty ? null : logic.tabs.first);
 		final String text = directory == null ? '' : (directory.title.isNotEmpty ? directory.title : directory.root);
 		return Container(
 			height: 36,

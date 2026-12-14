@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
-import 'package:tpexplorer/logic/directory.dart' as logic;
+import 'package:tpexplorer/logic/logic.dart' as logic;
+import 'package:tpexplorer/logic/entity.dart' as logic;
 import 'package:tpexplorer/scenes/detail.dart' as scenes;
 import 'package:tpexplorer/scenes/tabctrl.dart' as scenes;
 
@@ -36,7 +37,7 @@ class MainPageState extends State<MainPageWidget> with tapah.Callback {
 
 	@override
 	Widget build(BuildContext context) {
-		final logic.Directory shown = logic.current ?? logic.tabs.first;
+		final logic.Entity shown = logic.current ?? logic.tabs.first;
 		final int index = logic.tabs.indexOf(shown);
 		return Scaffold(
 			backgroundColor: Colors.grey[200],
