@@ -22,6 +22,10 @@ class MainPageState extends State<MainPageWidget> with tapah.Callback {
 			if (mounted == false) return;
 			setState(() {});
 		});
+		addCallback(tapah.EventType.view, () {
+			if (mounted == false) return;
+			setState(() {});
+		});
 	}
 
 	@override

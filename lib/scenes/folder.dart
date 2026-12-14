@@ -17,7 +17,7 @@ class FolderState extends State<FolderWidget> with tapah.Callback {
 	@override
 	void initState() {
 		super.initState();
-		initCallback(tapah.SceneID.navigator);
+		initCallback(tapah.SceneID.folder);
 		loadPlaces();
 	}
 

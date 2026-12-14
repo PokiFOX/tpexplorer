@@ -2,15 +2,17 @@ enum SceneID {
 	none,
 	splash,
 	mainpage,
+	tabctrl,
 	action,
 	address,
-	directory,
 	navigator,
 	search,
-	tabctrl,
+	folder,
+	files,
 }
 
 enum EventType {
 	none,
 	selectfolder,
+	view,
 }
