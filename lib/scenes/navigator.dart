@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'package:tpexplorer/logic/entity.dart' as logic;
+import 'package:tpexplorer/logic/logic.dart' as logic;
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
 import 'package:tpexplorer/widgets/button.dart' as widgets;
@@ -29,6 +31,10 @@ class NavigatorState extends State<NavigatorWidget> with tapah.Callback {
 
 	@override
 	Widget build(BuildContext context) {
+		final logic.Entity directory = logic.current ?? logic.tabs.first;
+		final Color backColor = directory.canBack ? Colors.black : Colors.grey;
+		final Color forwardColor = directory.canForward ? Colors.black : Colors.grey;
+		final Color upColor = directory.canUp ? Colors.black : Colors.grey;
 		return Container(
 			height: 50,
 			color: Colors.grey[100],
@@ -40,22 +46,22 @@ class NavigatorState extends State<NavigatorWidget> with tapah.Callback {
 						widgets.MaterialButton(
 							color: Colors.grey[100],
 							padding: EdgeInsets.all(8),
-							onTap: () {},
-							child: Icon(CupertinoIcons.arrow_left, size: 18,),
+							onTap: () => directory.back(),
+							child: Icon(CupertinoIcons.arrow_left, size: 18, color: backColor),
 						),
 						SizedBox(width: 8),
 						widgets.MaterialButton(
 							color: Colors.grey[100],
 							padding: EdgeInsets.all(8),
-							onTap: () {},
-							child: Icon(CupertinoIcons.arrow_right, size: 18),
+							onTap: () => directory.forward(),
+							child: Icon(CupertinoIcons.arrow_right, size: 18, color: forwardColor),
 						),
 						SizedBox(width: 8),
 						widgets.MaterialButton(
 							color: Colors.grey[100],
 							padding: EdgeInsets.all(8),
-							onTap: () {},
-							child: Icon(CupertinoIcons.arrow_up, size: 18),
+							onTap: () => directory.up(),
+							child: Icon(CupertinoIcons.arrow_up, size: 18, color: upColor),
 						),
 						SizedBox(width: 8),
 						widgets.MaterialButton(

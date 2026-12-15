@@ -27,6 +27,11 @@ class Entity {
 	int? color;
 	List<Entity> entities = <Entity>[];
 	bool read = false;
+	Entity? parent;
+	Entity? place;
+	Entity? top;
+	List<Entity> history = <Entity>[];
+	int historyIndex = -1;
 
 	Future<void> load() async {
 		if (read) return;
@@ -44,6 +49,7 @@ class Entity {
 				final Entity child = Entity();
 				child.type = entity is io.Directory && app == false ? DirectoryType.folder : DirectoryType.file;
 				child.icon = null;
+				child.parent = this;
 				child.root = path;
 				child.title = name;
 				listed.add(child);
@@ -86,7 +92,57 @@ class Entity {
 		read = true;
 	}
 
-	void open(Entity child) {
+	bool get canBack => historyIndex > 0;
+
+	bool get canForward => historyIndex >= 0 && historyIndex < history.length - 1;
+
+	bool get canUp {
+		if (place == null || place!.parent == null) return false;
+		if (top != null && (place == top || place!.root == top!.root)) return false;
+		return true;
+	}
+
+	void back() {
+		if (canBack == false) return;
+		historyIndex -= 1;
+		open(history[historyIndex], record: false);
+	}
+
+	void forward() {
+		if (canForward == false) return;
+		historyIndex += 1;
+		open(history[historyIndex], record: false);
+	}
+
+	void up() {
+		if (canUp == false || place?.parent == null) return;
+		open(place!.parent!);
+	}
+
+	void open(Entity child, {bool sidebar = false, bool record = true}) {
+		if (child.parent == this && place == null) {
+			final Entity holder = Entity();
+			holder.type = type;
+			holder.title = title;
+			holder.root = root;
+			holder.icon = icon;
+			holder.color = color;
+			holder.entities = entities;
+			holder.read = read;
+			for (final Entity item in holder.entities) {
+				item.parent = holder;
+			}
+			place = holder;
+			top ??= holder;
+		}
+		if (sidebar) top = child;
+		if (record) {
+			if (historyIndex < history.length - 1) history.removeRange(historyIndex + 1, history.length);
+			if (place != null && (history.isEmpty || history.last != place)) history.add(place!);
+			if (history.isEmpty || history.last != child) history.add(child);
+			historyIndex = history.length - 1;
+		}
+		place = child;
 		type = child.type;
 		title = child.title;
 		root = child.root;
@@ -94,6 +150,7 @@ class Entity {
 		icon = child.icon ?? (child.root.isEmpty ? null : FolderIcon(path: child.root, size: 18));
 		current = this;
 		child.load().then((_) {
+			if (place != child) return;
 			entities = child.entities;
 			read = child.read;
 			tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.selectfolder);

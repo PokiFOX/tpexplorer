@@ -64,7 +64,7 @@ class FolderState extends State<FolderWidget> with tapah.Callback {
 					) else widgets.MaterialButton(
 						padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
 						selected: selected(entry),
-						onTap: () => (logic.current ?? logic.tabs.first).open(entry),
+						onTap: () => (logic.current ?? logic.tabs.first).open(entry, sidebar: true),
 						child: Row(
 							children: [
 								entry.icon ?? const SizedBox(width: 18, height: 18),

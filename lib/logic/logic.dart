@@ -93,10 +93,12 @@ Future<void> getLocations() async {
 		sidebars.add(Entity()..type = DirectoryType.folder..title = entry.name..root = entry.path ?? ''..icon = FolderIcon(path: entry.path ?? ''));
 	}
 	sidebars.add(Entity()..type = DirectoryType.group..title = 'Locations'..root = ''..icon = null);
+	sidebars.add(Entity()..type = DirectoryType.disk..title = '/'..root = '/'..icon = const Icon(Icons.laptop_mac, size: 18));
 	sidebars.add(Entity()..type = DirectoryType.icloud..title = 'iCloud Drive'..root = '$home/Library/Mobile Documents/com~apple~CloudDocs'..icon = const Icon(Icons.cloud_outlined, size: 18));
 	sidebars.add(Entity()..type = DirectoryType.home..title = home.split('/').last..root = home..icon = const Icon(Icons.home_outlined, size: 18));
 	for (final tapah.SidebarEntry entry in tapah.locations) {
-		sidebars.add(Entity()..type = DirectoryType.disk..title = entry.name..root = entry.path ?? ''..icon = Icon(entry.path == '/' ? Icons.laptop_mac : Icons.usb, size: 18));
+		if (entry.path == '/') continue;
+		sidebars.add(Entity()..type = DirectoryType.disk..title = entry.name..root = entry.path ?? ''..icon = const Icon(Icons.usb, size: 18));
 	}
 	sidebars.add(Entity()..type = DirectoryType.airdrop..title = 'AirDrop'..root = ''..icon = const Icon(Icons.wifi_tethering, size: 18));
 	sidebars.add(Entity()..type = DirectoryType.network..title = 'Network'..root = ''..icon = const Icon(Icons.public, size: 18));
