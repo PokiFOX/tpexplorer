@@ -9,6 +9,7 @@ enum SceneID {
 	search,
 	folder,
 	files,
+	status,
 }
 
 enum EventType {

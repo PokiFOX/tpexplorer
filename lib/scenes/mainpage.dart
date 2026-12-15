@@ -5,6 +5,7 @@ import 'package:tpexplorer/tapah/enum.dart' as tapah;
 import 'package:tpexplorer/logic/logic.dart' as logic;
 import 'package:tpexplorer/logic/entity.dart' as logic;
 import 'package:tpexplorer/scenes/detail.dart' as scenes;
+import 'package:tpexplorer/scenes/status.dart' as scenes;
 import 'package:tpexplorer/scenes/tabctrl.dart' as scenes;
 
 class MainPageWidget extends StatefulWidget {
@@ -54,6 +55,7 @@ class MainPageState extends State<MainPageWidget> with tapah.Callback {
 								],
 							),
 						),
+						scenes.StatusWidget(),
 					],
 				),
 			),

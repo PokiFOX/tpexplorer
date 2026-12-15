@@ -1,10 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import 'package:tpexplorer/logic/entity.dart' as logic;
-import 'package:tpexplorer/logic/logic.dart' as logic;
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
+import 'package:tpexplorer/logic/entity.dart' as logic;
+import 'package:tpexplorer/logic/logic.dart' as logic;
+import 'package:tpexplorer/logic/button/navigation.dart' as logic;
 import 'package:tpexplorer/widgets/button.dart' as widgets;
 import 'package:tpexplorer/scenes/address.dart' as scenes;
 import 'package:tpexplorer/scenes/search.dart' as scenes;
@@ -46,28 +47,28 @@ class NavigatorState extends State<NavigatorWidget> with tapah.Callback {
 						widgets.MaterialButton(
 							color: Colors.grey[100],
 							padding: EdgeInsets.all(8),
-							onTap: () => (logic.current ?? logic.tabs.first).back(),
+							onTap: logic.back,
 							child: Icon(CupertinoIcons.arrow_left, size: 18, color: backColor),
 						),
 						SizedBox(width: 8),
 						widgets.MaterialButton(
 							color: Colors.grey[100],
 							padding: EdgeInsets.all(8),
-							onTap: () => (logic.current ?? logic.tabs.first).forward(),
+							onTap: logic.forward,
 							child: Icon(CupertinoIcons.arrow_right, size: 18, color: forwardColor),
 						),
 						SizedBox(width: 8),
 						widgets.MaterialButton(
 							color: Colors.grey[100],
 							padding: EdgeInsets.all(8),
-							onTap: () => (logic.current ?? logic.tabs.first).up(),
+							onTap: logic.up,
 							child: Icon(CupertinoIcons.arrow_up, size: 18, color: upColor),
 						),
 						SizedBox(width: 8),
 						widgets.MaterialButton(
 							color: Colors.grey[100],
 							padding: EdgeInsets.all(8),
-							onTap: () => (logic.current ?? logic.tabs.first).refresh(),
+							onTap: logic.refresh,
 							child: Icon(Icons.refresh, size: 18),
 						),
 						SizedBox(width: 20),

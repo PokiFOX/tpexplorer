@@ -13,7 +13,7 @@ class TPExplorerApp extends StatelessWidget {
 			theme: ThemeData(
 				brightness: Brightness.light,
 				scaffoldBackgroundColor: Colors.white,
-				colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0078D4), brightness: Brightness.light),
+				colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue, brightness: Brightness.light),
 			),
 			home: const scenes.SplashWidget(),
 			routes: {

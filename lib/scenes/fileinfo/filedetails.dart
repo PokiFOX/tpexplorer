@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:tpexplorer/tapah/function.dart' as tapah;
 import 'package:tpexplorer/logic/entity.dart' as logic;
 import 'package:tpexplorer/logic/logic.dart' as logic;
-import 'package:tpexplorer/tapah/function.dart' as tapah;
+import 'package:tpexplorer/logic/button/sort.dart' as logic;
 import 'package:tpexplorer/widgets/button.dart' as widgets;
 import 'package:tpexplorer/widgets/foldericon.dart' as widgets;
 
@@ -43,10 +44,10 @@ class FileDetailsState extends State<FileDetailsWidget> {
 					child: Row(
 						crossAxisAlignment: CrossAxisAlignment.stretch,
 						children: [
-							headerCell('名称', 220, line: true, sorted: logic.sortField == logic.SortField.name),
-							headerCell('修改日期', 170, pad: true, line: true, sorted: logic.sortField == logic.SortField.modified),
-							headerCell('类型', 150, pad: true, line: true, sorted: logic.sortField == logic.SortField.type),
-							headerCell('大小', 110, pad: true, end: true, line: true, sorted: logic.sortField == logic.SortField.size),
+							headerCell('名称', 220, line: true, sorted: logic.sortField == logic.SortField.name, onTap: () => logic.sortColumn(logic.SortField.name)),
+							headerCell('修改日期', 170, pad: true, line: true, sorted: logic.sortField == logic.SortField.modified, onTap: () => logic.sortColumn(logic.SortField.modified)),
+							headerCell('类型', 150, pad: true, line: true, sorted: logic.sortField == logic.SortField.type, onTap: () => logic.sortColumn(logic.SortField.type)),
+							headerCell('大小', 110, pad: true, end: true, line: true, sorted: logic.sortField == logic.SortField.size, onTap: () => logic.sortColumn(logic.SortField.size)),
 							headerCell('', 0, expand: true),
 						],
 					),
@@ -166,8 +167,8 @@ class FileDetailsState extends State<FileDetailsWidget> {
 		return entity.title.substring(dot + 1).toUpperCase();
 	}
 
-	Widget headerCell(String title, double width, {bool expand = false, bool end = false, bool pad = false, bool line = false, bool sorted = false}) {
-		final Widget body = Stack(
+	Widget headerCell(String title, double width, {bool expand = false, bool end = false, bool pad = false, bool line = false, bool sorted = false, VoidCallback? onTap}) {
+		Widget body = Stack(
 			alignment: Alignment.center,
 			children: [
 				Align(
@@ -189,6 +190,14 @@ class FileDetailsState extends State<FileDetailsWidget> {
 				),
 			],
 		);
+		if (onTap != null) {
+			body = widgets.MaterialButton(
+				color: Colors.white,
+				padding: EdgeInsets.zero,
+				onTap: onTap,
+				child: body,
+			);
+		}
 		if (expand) return Expanded(child: body);
 		return SizedBox(width: width, child: body);
 	}

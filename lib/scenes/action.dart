@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
 import 'package:tpexplorer/logic/logic.dart' as logic;
+import 'package:tpexplorer/logic/button/sort.dart' as logic;
+import 'package:tpexplorer/logic/button/view.dart' as logic;
 import 'package:tpexplorer/widgets/button.dart' as widgets;
 
 class ActionWidget extends StatefulWidget {
@@ -92,44 +94,20 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 						style: viewMenuStyle(AlignmentDirectional.bottomStart),
 						alignmentOffset: const Offset(0, 4),
 						menuChildren: [
-							viewItem(const Icon(Icons.sort_by_alpha, size: 16), '名称', logic.sortField == logic.SortField.name, false, () {
-								logic.sortField = logic.SortField.name;
-								selectView();
-							}),
-							viewItem(const Icon(Icons.edit_calendar, size: 16), '修改日期', logic.sortField == logic.SortField.modified, false, () {
-								logic.sortField = logic.SortField.modified;
-								selectView();
-							}),
-							viewItem(const Icon(Icons.category, size: 16), '类型', logic.sortField == logic.SortField.type, false, () {
-								logic.sortField = logic.SortField.type;
-								selectView();
-							}),
+							viewItem(const Icon(Icons.sort_by_alpha, size: 16), '名称', logic.sortField == logic.SortField.name, false, logic.sortName),
+							viewItem(const Icon(Icons.edit_calendar, size: 16), '修改日期', logic.sortField == logic.SortField.modified, false, logic.sortModified),
+							viewItem(const Icon(Icons.category, size: 16), '类型', logic.sortField == logic.SortField.type, false, logic.sortType),
 							SubmenuButton(
 								style: viewItemStyle(),
 								menuStyle: viewMenuStyle(AlignmentDirectional.topEnd),
 								leadingIcon: viewMark(logic.sortField == logic.SortField.size || logic.sortField == logic.SortField.created || logic.sortField == logic.SortField.author || logic.sortField == logic.SortField.tag || logic.sortField == logic.SortField.title, false),
 								submenuIcon: const WidgetStatePropertyAll(Icon(Icons.chevron_right, size: 18, color: Colors.black)),
 								menuChildren: [
-									viewItem(const Icon(Icons.straighten, size: 16), '大小', logic.sortField == logic.SortField.size, false, () {
-										logic.sortField = logic.SortField.size;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.calendar_today, size: 16), '创建日期', logic.sortField == logic.SortField.created, false, () {
-										logic.sortField = logic.SortField.created;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.person, size: 16), '作者', logic.sortField == logic.SortField.author, false, () {
-										logic.sortField = logic.SortField.author;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.label, size: 16), '标记', logic.sortField == logic.SortField.tag, false, () {
-										logic.sortField = logic.SortField.tag;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.title, size: 16), '标题', logic.sortField == logic.SortField.title, false, () {
-										logic.sortField = logic.SortField.title;
-										selectView();
-									}),
+									viewItem(const Icon(Icons.straighten, size: 16), '大小', logic.sortField == logic.SortField.size, false, logic.sortSize),
+									viewItem(const Icon(Icons.calendar_today, size: 16), '创建日期', logic.sortField == logic.SortField.created, false, logic.sortCreated),
+									viewItem(const Icon(Icons.person, size: 16), '作者', logic.sortField == logic.SortField.author, false, logic.sortAuthor),
+									viewItem(const Icon(Icons.label, size: 16), '标记', logic.sortField == logic.SortField.tag, false, logic.sortTag),
+									viewItem(const Icon(Icons.title, size: 16), '标题', logic.sortField == logic.SortField.title, false, logic.sortTitle),
 								],
 								child: const Row(
 									children: [
@@ -140,14 +118,8 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 								),
 							),
 							Divider(height: 1, thickness: 1, color: Colors.grey[400]!),
-							viewItem(const Icon(Icons.arrow_upward, size: 16), '递增', logic.sortOrder == logic.SortOrder.ascending, false, () {
-								logic.sortOrder = logic.SortOrder.ascending;
-								selectView();
-							}),
-							viewItem(const Icon(Icons.arrow_downward, size: 16), '递减', logic.sortOrder == logic.SortOrder.descending, false, () {
-								logic.sortOrder = logic.SortOrder.descending;
-								selectView();
-							}),
+							viewItem(const Icon(Icons.arrow_upward, size: 16), '递增', logic.sortOrder == logic.SortOrder.ascending, false, logic.sortAscending),
+							viewItem(const Icon(Icons.arrow_downward, size: 16), '递减', logic.sortOrder == logic.SortOrder.descending, false, logic.sortDescending),
 							Divider(height: 1, thickness: 1, color: Colors.grey[400]!),
 							SubmenuButton(
 								style: viewItemStyle(),
@@ -155,38 +127,16 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 								leadingIcon: viewMark(false, false),
 								submenuIcon: const WidgetStatePropertyAll(Icon(Icons.chevron_right, size: 18, color: Colors.black)),
 								menuChildren: [
-									viewItem(const Icon(Icons.sort_by_alpha, size: 16), '名称', logic.groupField == logic.SortField.name, false, () {
-										logic.groupField = logic.groupField == logic.SortField.name ? null : logic.SortField.name;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.edit_calendar, size: 16), '修改日期', logic.groupField == logic.SortField.modified, false, () {
-										logic.groupField = logic.groupField == logic.SortField.modified ? null : logic.SortField.modified;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.category, size: 16), '类型', logic.groupField == logic.SortField.type, false, () {
-										logic.groupField = logic.groupField == logic.SortField.type ? null : logic.SortField.type;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.straighten, size: 16), '大小', logic.groupField == logic.SortField.size, false, () {
-										logic.groupField = logic.groupField == logic.SortField.size ? null : logic.SortField.size;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.calendar_today, size: 16), '创建日期', logic.groupField == logic.SortField.created, false, () {
-										logic.groupField = logic.groupField == logic.SortField.created ? null : logic.SortField.created;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.person, size: 16), '作者', logic.groupField == logic.SortField.author, false, () {
-										logic.groupField = logic.groupField == logic.SortField.author ? null : logic.SortField.author;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.label, size: 16), '标记', logic.groupField == logic.SortField.tag, false, () {
-										logic.groupField = logic.groupField == logic.SortField.tag ? null : logic.SortField.tag;
-										selectView();
-									}),
-									viewItem(const Icon(Icons.title, size: 16), '标题', logic.groupField == logic.SortField.title, false, () {
-										logic.groupField = logic.groupField == logic.SortField.title ? null : logic.SortField.title;
-										selectView();
-									}),
+									viewItem(const Icon(Icons.sort_by_alpha, size: 16), '名称', logic.groupField == logic.SortField.name, false, logic.groupName),
+									viewItem(const Icon(Icons.edit_calendar, size: 16), '修改日期', logic.groupField == logic.SortField.modified, false, logic.groupModified),
+									viewItem(const Icon(Icons.category, size: 16), '类型', logic.groupField == logic.SortField.type, false, logic.groupType),
+									viewItem(const Icon(Icons.straighten, size: 16), '大小', logic.groupField == logic.SortField.size, false, logic.groupSize),
+									viewItem(const Icon(Icons.calendar_today, size: 16), '创建日期', logic.groupField == logic.SortField.created, false, logic.groupCreated),
+									viewItem(const Icon(Icons.person, size: 16), '作者', logic.groupField == logic.SortField.author, false, logic.groupAuthor),
+									viewItem(const Icon(Icons.label, size: 16), '标记', logic.groupField == logic.SortField.tag, false, logic.groupTag),
+									viewItem(const Icon(Icons.title, size: 16), '标题', logic.groupField == logic.SortField.title, false, logic.groupTitle),
+									Divider(height: 1, thickness: 1, color: Colors.grey[400]!),
+									viewItem(const Icon(Icons.block, size: 16), '(无)', logic.groupField == null, false, logic.groupNone),
 								],
 								child: const Row(
 									children: [
@@ -224,47 +174,17 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 							style: viewMenuStyle(AlignmentDirectional.bottomStart),
 							alignmentOffset: const Offset(0, 4),
 							menuChildren: [
-								viewItem(const Icon(Icons.view_comfy, size: 16), '超大图标', logic.viewMode == logic.ViewMode.extralarge, false, () {
-									logic.viewMode = logic.ViewMode.extralarge;
-									selectView();
-								}),
-								viewItem(const Icon(Icons.view_module, size: 16), '大图标', logic.viewMode == logic.ViewMode.large, false, () {
-									logic.viewMode = logic.ViewMode.large;
-									selectView();
-								}),
-								viewItem(const Icon(Icons.grid_view, size: 16), '中图标', logic.viewMode == logic.ViewMode.medium, false, () {
-									logic.viewMode = logic.ViewMode.medium;
-									selectView();
-								}),
-								viewItem(const Icon(Icons.apps, size: 16), '小图标', logic.viewMode == logic.ViewMode.small, false, () {
-									logic.viewMode = logic.ViewMode.small;
-									selectView();
-								}),
-								viewItem(const Icon(Icons.view_list, size: 16), '列表', logic.viewMode == logic.ViewMode.list, false, () {
-									logic.viewMode = logic.ViewMode.list;
-									selectView();
-								}),
-								viewItem(const Icon(Icons.table_rows, size: 16), '详细信息', logic.viewMode == logic.ViewMode.details, false, () {
-									logic.viewMode = logic.ViewMode.details;
-									selectView();
-								}),
-								viewItem(const Icon(Icons.view_agenda, size: 16), '平铺', logic.viewMode == logic.ViewMode.tiles, false, () {
-									logic.viewMode = logic.ViewMode.tiles;
-									selectView();
-								}),
-								viewItem(const Icon(Icons.view_stream, size: 16), '内容', logic.viewMode == logic.ViewMode.content, false, () {
-									logic.viewMode = logic.ViewMode.content;
-									selectView();
-								}),
+								viewItem(const Icon(Icons.view_comfy, size: 16), '超大图标', logic.viewMode == logic.ViewMode.extralarge, false, logic.viewExtralarge),
+								viewItem(const Icon(Icons.view_module, size: 16), '大图标', logic.viewMode == logic.ViewMode.large, false, logic.viewLarge),
+								viewItem(const Icon(Icons.grid_view, size: 16), '中图标', logic.viewMode == logic.ViewMode.medium, false, logic.viewMedium),
+								viewItem(const Icon(Icons.apps, size: 16), '小图标', logic.viewMode == logic.ViewMode.small, false, logic.viewSmall),
+								viewItem(const Icon(Icons.view_list, size: 16), '列表', logic.viewMode == logic.ViewMode.list, false, logic.viewList),
+								viewItem(const Icon(Icons.table_rows, size: 16), '详细信息', logic.viewMode == logic.ViewMode.details, false, logic.viewDetails),
+								viewItem(const Icon(Icons.view_agenda, size: 16), '平铺', logic.viewMode == logic.ViewMode.tiles, false, logic.viewTiles),
+								viewItem(const Icon(Icons.view_stream, size: 16), '内容', logic.viewMode == logic.ViewMode.content, false, logic.viewContent),
 								Divider(height: 1, thickness: 1, color: Colors.grey[400]!),
-								viewItem(const Icon(Icons.vertical_split, size: 16), '详细信息窗格', logic.viewPane == logic.ViewPane.details, false, () {
-									logic.viewPane = logic.viewPane == logic.ViewPane.details ? logic.ViewPane.none : logic.ViewPane.details;
-									selectView();
-								}),
-								viewItem(const Icon(Icons.preview, size: 16), '预览窗格', logic.viewPane == logic.ViewPane.preview, false, () {
-									logic.viewPane = logic.viewPane == logic.ViewPane.preview ? logic.ViewPane.none : logic.ViewPane.preview;
-									selectView();
-								}),
+								viewItem(const Icon(Icons.vertical_split, size: 16), '详细信息窗格', logic.viewPane == logic.ViewPane.details, false, logic.viewPaneDetails),
+								viewItem(const Icon(Icons.preview, size: 16), '预览窗格', logic.viewPane == logic.ViewPane.preview, false, logic.viewPanePreview),
 								Divider(height: 1, thickness: 1, color: Colors.grey[400]!),
 								SubmenuButton(
 									style: viewItemStyle(),
@@ -272,33 +192,13 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 									leadingIcon: viewMark(false, false),
 									submenuIcon: const WidgetStatePropertyAll(Icon(Icons.chevron_right, size: 18, color: Colors.black)),
 									menuChildren: <Widget>[
-										viewItem(const Icon(Icons.view_sidebar, size: 16), '导航窗格', logic.viewShow[logic.ViewShow.navigation.index], true, () {
-											final int index = logic.ViewShow.navigation.index;
-											logic.viewShow[index] = !logic.viewShow[index];
-											selectView();
-										}),
+										viewItem(const Icon(Icons.view_sidebar, size: 16), '导航窗格', logic.viewShow[logic.ViewShow.navigation.index], true, logic.showNavigation),
 										Divider(height: 1, thickness: 1, color: Colors.grey[400]!),
-										viewItem(const Icon(Icons.view_compact, size: 16), '紧凑视图', logic.viewShow[logic.ViewShow.compact.index], true, () {
-											final int index = logic.ViewShow.compact.index;
-											logic.viewShow[index] = !logic.viewShow[index];
-											selectView();
-										}),
+										viewItem(const Icon(Icons.view_compact, size: 16), '紧凑视图', logic.viewShow[logic.ViewShow.compact.index], true, logic.showCompact),
 										Divider(height: 1, thickness: 1, color: Colors.grey[400]!),
-										viewItem(const Icon(Icons.check_box_outlined, size: 16), '项目复选框', logic.viewShow[logic.ViewShow.checkbox.index], true, () {
-											final int index = logic.ViewShow.checkbox.index;
-											logic.viewShow[index] = !logic.viewShow[index];
-											selectView();
-										}),
-										viewItem(const Icon(Icons.extension, size: 16), '文件扩展名', logic.viewShow[logic.ViewShow.fileextension.index], true, () {
-											final int index = logic.ViewShow.fileextension.index;
-											logic.viewShow[index] = !logic.viewShow[index];
-											selectView();
-										}),
-										viewItem(const Icon(Icons.visibility_off, size: 16), '隐藏的项目', logic.viewShow[logic.ViewShow.hidden.index], true, () {
-											final int index = logic.ViewShow.hidden.index;
-											logic.viewShow[index] = !logic.viewShow[index];
-											selectView();
-										}),
+										viewItem(const Icon(Icons.check_box_outlined, size: 16), '项目复选框', logic.viewShow[logic.ViewShow.checkbox.index], true, logic.showCheckbox),
+										viewItem(const Icon(Icons.extension, size: 16), '文件扩展名', logic.viewShow[logic.ViewShow.fileextension.index], true, logic.showFileextension),
+										viewItem(const Icon(Icons.visibility_off, size: 16), '隐藏的项目', logic.viewShow[logic.ViewShow.hidden.index], true, logic.showHidden),
 									],
 									child: const Row(
 										children: [
@@ -355,11 +255,6 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 				],
 			),
 		);
-	}
-
-	void selectView() {
-		setState(() {});
-		callback(tapah.SceneID.mainpage, tapah.EventType.view);
 	}
 
 	MenuStyle viewMenuStyle(AlignmentGeometry? alignment) {

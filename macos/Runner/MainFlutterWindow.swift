@@ -10,6 +10,7 @@ class MainFlutterWindow: NSWindow {
 		let windowFrame = self.frame
 		self.contentViewController = flutterViewController
 		self.setFrame(windowFrame, display: true)
+		self.title = "TPExplorer"
 		RegisterGeneratedPlugins(registry: flutterViewController)
 		let iconChannel = FlutterMethodChannel(
 			name: "tpexplorer/icon",

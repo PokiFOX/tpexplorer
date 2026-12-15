@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' as io;
 
 import 'package:flutter/material.dart';
@@ -33,9 +34,25 @@ class Entity {
 	List<Entity> history = <Entity>[];
 	int historyIndex = -1;
 	String search = '';
+	Future<void>? reading;
 
 	Future<void> load() async {
 		if (read) return;
+		if (reading != null) {
+			await reading;
+			return;
+		}
+		final Completer<void> done = Completer<void>();
+		reading = done.future;
+		try {
+			await readFolder();
+		} finally {
+			reading = null;
+			if (done.isCompleted == false) done.complete();
+		}
+	}
+
+	Future<void> readFolder() async {
 		if (root.isEmpty) {
 			read = true;
 			return;
@@ -91,14 +108,41 @@ class Entity {
 		}
 		entities = listed;
 		read = true;
+		keep();
+	}
+
+	void keep() {
+		if (history.isNotEmpty || tabs.contains(this) == false) return;
+		final Entity here = Entity();
+		here.type = type;
+		here.title = title;
+		here.root = root;
+		here.icon = icon;
+		here.color = color;
+		here.entities = entities;
+		here.read = read;
+		for (final Entity item in here.entities) {
+			item.parent = here;
+		}
+		history.add(here);
+		historyIndex = 0;
+		place = here;
+		top ??= here;
 	}
 
 	bool get canBack => historyIndex > 0;
 
 	bool get canForward => historyIndex >= 0 && historyIndex < history.length - 1;
 
+	String above() {
+		if (root.isEmpty || root == '/') return '';
+		final int slash = root.lastIndexOf('/');
+		if (slash <= 0) return '/';
+		return root.substring(0, slash);
+	}
+
 	bool get canUp {
-		if (place == null || place!.parent == null) return false;
+		if (place == null || place!.above().isEmpty) return false;
 		if (top != null && (place == top || place!.root == top!.root)) return false;
 		return true;
 	}
@@ -116,8 +160,20 @@ class Entity {
 	}
 
 	void up() {
-		if (canUp == false || place?.parent == null) return;
-		open(place!.parent!);
+		if (canUp == false || place == null) return;
+		final String parent = place!.above();
+		Entity? target = place!.parent;
+		if (target == null || target == this || target.root != parent) target = null;
+		if (target == null && top != null && top!.root == parent) target = top;
+		if (target == null) {
+			for (final Entity entry in history) {
+				if (entry.root != parent) continue;
+				target = entry;
+				break;
+			}
+		}
+		if (target == null) return;
+		open(target);
 	}
 
 	void refresh() {
@@ -134,6 +190,7 @@ class Entity {
 	}
 
 	void open(Entity child, {bool sidebar = false, bool record = true}) {
+		keep();
 		if (child.parent == this && place == null) {
 			final Entity holder = Entity();
 			holder.type = type;
