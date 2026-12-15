@@ -94,8 +94,17 @@ class FileDetailsState extends State<FileDetailsWidget> {
 	Future<void> showFiles() async {
 		final logic.Entity directory = logic.current ?? logic.tabs.first;
 		final String root = directory.root;
-		if (directory.read == false) await directory.load();
-		if (!mounted || directory.root != root) return;
+		if (directory.read == false) {
+			if (files.isNotEmpty) {
+				setState(() {
+					files = <logic.Entity>[];
+					selected = null;
+				});
+			}
+			await directory.load();
+		}
+		final logic.Entity shown = logic.current ?? logic.tabs.first;
+		if (!mounted || shown != directory || directory.root != root) return;
 			final bool hidden = logic.viewShow[logic.ViewShow.hidden.index];
 			final String query = directory.search.toLowerCase();
 			final logic.SortField field = logic.sortField;

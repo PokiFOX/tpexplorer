@@ -36,12 +36,12 @@ class TabCtrlState extends State<TabCtrlWidget> with tapah.Callback {
 					height: 40,
 					child: Row(
 						children: [
-							for (var index = 0; index < logic.tabs.length; index++) GestureDetector(
-								onTap: () {
-									setState(() {
+								for (var index = 0; index < logic.tabs.length; index++) GestureDetector(
+									onTap: () {
+										if (logic.current == logic.tabs[index]) return;
 										logic.current = logic.tabs[index];
-									});
-								},
+										callback(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
+									},
 								child: DecoratedBox(
 									decoration: BoxDecoration(
 										color: logic.tabs[index] == logic.current ? Colors.white : Colors.grey[100],
@@ -56,16 +56,13 @@ class TabCtrlState extends State<TabCtrlWidget> with tapah.Callback {
 												Center(
 													child: Text(logic.tabs[index].title.isNotEmpty ? logic.tabs[index].title : logic.tabs[index].pathlist().last, style: const TextStyle(fontSize: 13, color: Colors.black)),
 												),
-												if (logic.tabs.length > 1) IconButton(
-													onPressed: () {
-														if (logic.tabs.length == 1) return;
-														setState(() {
+													if (logic.tabs.length > 1) IconButton(
+														onPressed: () {
+															if (logic.tabs.length == 1) return;
 															final logic.Entity removed = logic.tabs.removeAt(index);
-															if (logic.current == removed) {
-																logic.current = logic.tabs[logic.current == removed ? logic.tabs.length - 1 : index];
-															}
-														});
-													},
+															if (logic.current == removed) logic.current = logic.tabs[logic.tabs.length - 1];
+															callback(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
+														},
 													padding: EdgeInsets.zero,
 													constraints: const BoxConstraints.tightFor(width: 28, height: 28),
 													icon: const Icon(Icons.close, size: 14, color: Colors.black),
@@ -75,14 +72,13 @@ class TabCtrlState extends State<TabCtrlWidget> with tapah.Callback {
 									),
 								),
 							),
-							IconButton(
-								onPressed: () {
-									setState(() {
+								IconButton(
+									onPressed: () {
 										final logic.Entity tab = logic.Entity();
 										logic.tabs.add(tab);
 										logic.current = tab;
-									});
-								},
+										callback(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
+									},
 								padding: EdgeInsets.zero,
 								constraints: const BoxConstraints.tightFor(width: 32, height: 32),
 								icon: const Icon(Icons.add, size: 16, color: Colors.black),
