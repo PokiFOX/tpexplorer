@@ -67,7 +67,7 @@ class NavigatorState extends State<NavigatorWidget> with tapah.Callback {
 						widgets.MaterialButton(
 							color: Colors.grey[100],
 							padding: EdgeInsets.all(8),
-							onTap: () {},
+							onTap: () => (logic.current ?? logic.tabs.first).refresh(),
 							child: Icon(Icons.refresh, size: 18),
 						),
 						SizedBox(width: 20),

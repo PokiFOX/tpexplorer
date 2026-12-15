@@ -26,7 +26,7 @@ class FolderState extends State<FolderWidget> with tapah.Callback {
 		await tapah.getFavoriteFolders();
 		await logic.getLocations();
 		if (!mounted) return;
-		setState(() {});
+		callback(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
 	}
 
 	bool selected(logic.Entity entry) {

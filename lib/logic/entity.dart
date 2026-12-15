@@ -120,6 +120,19 @@ class Entity {
 		open(place!.parent!);
 	}
 
+	void refresh() {
+		final Entity node = place ?? this;
+		final String loading = node.root;
+		node.read = false;
+		node.load().then((_) {
+			if (node.read == false || root != loading) return;
+			if (place != null && place != node) return;
+			entities = node.entities;
+			read = node.read;
+			tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.selectfolder);
+		});
+	}
+
 	void open(Entity child, {bool sidebar = false, bool record = true}) {
 		if (child.parent == this && place == null) {
 			final Entity holder = Entity();
@@ -166,8 +179,89 @@ class Entity {
 		return list.sublist(1);
 	}
 
-	List<String> segments() {
-		if (title.isNotEmpty) return <String>[title];
-		return pathlist().where((String part) => part.isNotEmpty).toList();
+	List<Entity> segments([String? path]) {
+		String target = (path ?? root).trim();
+		while (target.length > 1 && target.endsWith('/')) {
+			target = target.substring(0, target.length - 1);
+		}
+		if (target.isEmpty) return <Entity>[];
+		Entity? anchor = top;
+		bool rooted = anchor != null && anchor.root.isNotEmpty && (anchor.root == '/' ? target.startsWith('/') : (target == anchor.root || target.startsWith('${anchor.root}/')));
+		if (rooted == false) {
+			anchor = null;
+			for (final Entity entry in sidebars) {
+				if (entry.type != type || entry.root.isEmpty || entry.root != target) continue;
+				anchor = entry;
+				rooted = true;
+				break;
+			}
+		}
+		final List<String> paths = <String>[];
+		if (rooted) {
+			paths.add(anchor!.root);
+			if (target != anchor.root) {
+				final String rest = anchor.root == '/' ? target.substring(1) : target.substring(anchor.root.length + 1);
+				String prefix = anchor.root == '/' ? '' : anchor.root;
+				for (final String part in rest.split('/')) {
+					if (part.isEmpty) continue;
+					prefix = prefix.isEmpty ? '/$part' : '$prefix/$part';
+					paths.add(prefix);
+				}
+			}
+		} else {
+			paths.add('/');
+			if (target != '/') {
+				final String body = target.startsWith('/') ? target.substring(1) : target;
+				String prefix = '';
+				for (final String part in body.split('/')) {
+					if (part.isEmpty) continue;
+					prefix = '$prefix/$part';
+					paths.add(prefix);
+				}
+			}
+		}
+		final List<Entity> crumbs = <Entity>[];
+		Entity? previous;
+		for (final String item in paths) {
+			Entity? found;
+			if (anchor != null && anchor.root == item) found = anchor;
+			if (found == null) {
+				Entity? node = place;
+				while (node != null) {
+					if (node.root == item) {
+						found = node;
+						break;
+					}
+					node = node.parent;
+				}
+			}
+			if (found == null && place == null && root == item) found = this;
+			if (found == null && previous != null) {
+				for (final Entity child in previous.entities) {
+					if (child.root != item) continue;
+					found = child;
+					break;
+				}
+			}
+			if (found == null) {
+				for (final Entity entry in sidebars) {
+					if (entry.root != item) continue;
+					found = entry;
+					break;
+				}
+			}
+			if (found == null) {
+				final Entity created = Entity();
+				created.type = DirectoryType.folder;
+				created.icon = null;
+				created.root = item;
+				created.title = item == '/' ? '/' : item.split('/').last;
+				created.parent = previous;
+				found = created;
+			}
+			crumbs.add(found);
+			previous = found;
+		}
+		return crumbs;
 	}
 }
