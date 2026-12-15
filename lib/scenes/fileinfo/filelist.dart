@@ -68,14 +68,16 @@ class FileListState extends State<FileListWidget> {
 		final String root = directory.root;
 		if (directory.read == false) await directory.load();
 		if (!mounted || directory.root != root) return;
-		final bool hidden = logic.viewShow[logic.ViewShow.hidden.index];
-		final logic.SortField field = logic.sortField;
-		final logic.SortOrder order = logic.sortOrder;
-		final List<logic.Entity> listed = <logic.Entity>[];
-		for (final logic.Entity entity in directory.entities) {
-			if (hidden == false && entity.title.startsWith('.')) continue;
-			listed.add(entity);
-		}
+			final bool hidden = logic.viewShow[logic.ViewShow.hidden.index];
+			final String query = directory.search.toLowerCase();
+			final logic.SortField field = logic.sortField;
+			final logic.SortOrder order = logic.sortOrder;
+			final List<logic.Entity> listed = <logic.Entity>[];
+			for (final logic.Entity entity in directory.entities) {
+				if (hidden == false && entity.title.startsWith('.')) continue;
+				if (query.isNotEmpty && entity.title.toLowerCase().contains(query) == false) continue;
+				listed.add(entity);
+			}
 		String entryKind(logic.Entity entity) {
 			if (entity.kind.isNotEmpty) return entity.kind;
 			final int dot = entity.title.lastIndexOf('.');

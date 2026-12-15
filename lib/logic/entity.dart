@@ -32,6 +32,7 @@ class Entity {
 	Entity? top;
 	List<Entity> history = <Entity>[];
 	int historyIndex = -1;
+	String search = '';
 
 	Future<void> load() async {
 		if (read) return;
@@ -136,6 +137,7 @@ class Entity {
 			top ??= holder;
 		}
 		if (sidebar) top = child;
+		if (root != child.root) search = '';
 		if (record) {
 			if (historyIndex < history.length - 1) history.removeRange(historyIndex + 1, history.length);
 			if (place != null && (history.isEmpty || history.last != place)) history.add(place!);
