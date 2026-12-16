@@ -218,8 +218,8 @@ class Entity {
 		open(history[historyIndex], record: false);
 	}
 
-	void up() {
-		if (canUp == false || place == null) return;
+	Entity? get upPlace {
+		if (canUp == false || place == null) return null;
 		final String parent = place!.above();
 		Entity? target = place!.parent;
 		if (target == null || target == this || target.root != parent) target = null;
@@ -231,6 +231,11 @@ class Entity {
 				break;
 			}
 		}
+		return target;
+	}
+
+	void up() {
+		final Entity? target = upPlace;
 		if (target == null) return;
 		open(target);
 	}
