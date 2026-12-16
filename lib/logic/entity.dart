@@ -71,10 +71,17 @@ class Entity {
 			keep();
 			return;
 		}
-		if (type == DirectoryType.recent && root.isEmpty) {
-			await tapah.getRecents();
+		if ((type == DirectoryType.recent || type == DirectoryType.tag) && root.isEmpty) {
+			final List<String> paths;
+			if (type == DirectoryType.recent) {
+				await tapah.getRecents();
+				paths = tapah.recents;
+			} else {
+				await tapah.getTagged(title);
+				paths = tapah.tagged[title] ?? <String>[];
+			}
 			final List<Entity> listed = <Entity>[];
-			for (final String path in tapah.recents) {
+			for (final String path in paths) {
 				final String name = path.split('/').last;
 				if (name.isEmpty) continue;
 				io.FileSystemEntityType kind = io.FileSystemEntityType.notFound;

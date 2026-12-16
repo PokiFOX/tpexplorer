@@ -259,3 +259,21 @@ Future<void> getRecents() async {
 		return;
 	}
 }
+
+Future<void> getTagged(String name) async {
+	if (name.isEmpty || tagged.containsKey(name)) return;
+	try {
+		final String escaped = name.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
+		final ProcessResult result = await Process.run('mdfind', <String>['kMDItemUserTags == "$escaped*"c']);
+		if (result.exitCode != 0 || result.stdout is! String) return;
+		final List<String> paths = <String>[];
+		for (final String line in (result.stdout as String).split('\n')) {
+			final String path = line.trim();
+			if (path.isEmpty) continue;
+			paths.add(path);
+		}
+		tagged[name] = paths;
+	} catch (error) {
+		return;
+	}
+}
