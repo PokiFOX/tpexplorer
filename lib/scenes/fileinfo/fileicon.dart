@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:tpexplorer/logic/entity.dart' as logic;
 import 'package:tpexplorer/logic/logic.dart' as logic;
@@ -16,7 +17,21 @@ class FileIconWidget extends StatefulWidget {
 
 class FileIconState extends State<FileIconWidget> {
 	List<logic.Entity> files = <logic.Entity>[];
-	String? selected;
+
+	logic.Entity folder() {
+		final logic.Entity tab = logic.current ?? logic.tabs.first;
+		return tab.place ?? tab;
+	}
+
+	void choose(logic.Entity entity) {
+		folder().pick(files, entity, command: HardwareKeyboard.instance.isMetaPressed, shift: HardwareKeyboard.instance.isShiftPressed);
+		setState(() {});
+	}
+
+	void clearChosen() {
+		folder().clearPick();
+		setState(() {});
+	}
 
 	@override
 	void initState() {
@@ -37,7 +52,6 @@ class FileIconState extends State<FileIconWidget> {
 			if (files.isNotEmpty) {
 				setState(() {
 					files = <logic.Entity>[];
-					selected = null;
 				});
 			}
 			await directory.load();
@@ -91,9 +105,9 @@ class FileIconState extends State<FileIconWidget> {
 			if (order == logic.SortOrder.descending) return -result;
 			return result;
 		});
+		folder().trimPick(listed);
 		setState(() {
 			files = listed;
-			if (selected != null && listed.any((logic.Entity entity) => entity.root == selected) == false) selected = null;
 		});
 	}
 
@@ -116,49 +130,55 @@ class FileIconState extends State<FileIconWidget> {
 	Widget build(BuildContext context) {
 		final bool small = widget.size == logic.ViewMode.small;
 		final double side = iconSide();
-		return GridView.builder(
-			padding: const EdgeInsets.all(12),
-			gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-				maxCrossAxisExtent: small ? 220 : side + 48,
-				mainAxisExtent: small ? 36 : side + 68,
-				mainAxisSpacing: 4,
-				crossAxisSpacing: 4,
-			),
-			itemCount: files.length,
-			itemBuilder: (BuildContext context, int index) {
-				final logic.Entity entity = files[index];
-				final bool chosen = selected == entity.root;
-				return widgets.MaterialButton(
-					color: Colors.transparent,
-					padding: EdgeInsets.symmetric(horizontal: small ? 8 : 6, vertical: small ? 4 : 8),
-					selected: chosen,
-					onTap: () {
-						setState(() {
-							selected = entity.root;
-						});
-					},
-					onDoubleTap: entity.type == logic.DirectoryType.folder ? () {
-						(logic.current ?? logic.tabs.first).open(entity);
-					} : null,
-					child: small ? Row(
-						children: [
-							entity.type == logic.DirectoryType.network ? Icon(Icons.computer, size: side) : widgets.FolderIcon(path: entity.root, size: side),
-							const SizedBox(width: 8),
-							Expanded(
-								child: Text(entity.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.black)),
-							),
-						],
-					) : Column(
-						children: [
-							entity.type == logic.DirectoryType.network ? Icon(Icons.computer, size: side) : widgets.FolderIcon(path: entity.root, size: side),
-							const SizedBox(height: 6),
-							Expanded(
-								child: Text(entity.title, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, height: 1.2, color: Colors.black)),
-							),
-						],
+		return Stack(
+			children: [
+				Positioned.fill(
+					child: GestureDetector(
+						behavior: HitTestBehavior.opaque,
+						onTap: clearChosen,
 					),
-				);
-			},
+				),
+				GridView.builder(
+					padding: const EdgeInsets.all(12),
+					gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+						maxCrossAxisExtent: small ? 220 : side + 48,
+						mainAxisExtent: small ? 36 : side + 68,
+						mainAxisSpacing: 4,
+						crossAxisSpacing: 4,
+					),
+					itemCount: files.length,
+					itemBuilder: (BuildContext context, int index) {
+						final logic.Entity entity = files[index];
+						final bool chosen = folder().picked.contains(entity.root);
+						return widgets.MaterialButton(
+							color: Colors.transparent,
+							padding: EdgeInsets.symmetric(horizontal: small ? 8 : 6, vertical: small ? 4 : 8),
+							selected: chosen,
+							onTap: () => choose(entity),
+							onDoubleTap: entity.type == logic.DirectoryType.folder ? () {
+								(logic.current ?? logic.tabs.first).open(entity);
+							} : null,
+							child: small ? Row(
+								children: [
+									entity.type == logic.DirectoryType.network ? Icon(Icons.computer, size: side) : widgets.FolderIcon(path: entity.root, size: side),
+									const SizedBox(width: 8),
+									Expanded(
+										child: Text(entity.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.black)),
+									),
+								],
+							) : Column(
+								children: [
+									entity.type == logic.DirectoryType.network ? Icon(Icons.computer, size: side) : widgets.FolderIcon(path: entity.root, size: side),
+									const SizedBox(height: 6),
+									Expanded(
+										child: Text(entity.title, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, height: 1.2, color: Colors.black)),
+									),
+								],
+							),
+						);
+					},
+				),
+			],
 		);
 	}
 }

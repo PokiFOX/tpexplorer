@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:tpexplorer/tapah/function.dart' as tapah;
 import 'package:tpexplorer/logic/entity.dart' as logic;
@@ -16,7 +17,21 @@ class FileDetailsWidget extends StatefulWidget {
 
 class FileDetailsState extends State<FileDetailsWidget> {
 	List<logic.Entity> files = <logic.Entity>[];
-	String? selected;
+
+	logic.Entity folder() {
+		final logic.Entity tab = logic.current ?? logic.tabs.first;
+		return tab.place ?? tab;
+	}
+
+	void choose(logic.Entity entity) {
+		folder().pick(files, entity, command: HardwareKeyboard.instance.isMetaPressed, shift: HardwareKeyboard.instance.isShiftPressed);
+		setState(() {});
+	}
+
+	void clearChosen() {
+		folder().clearPick();
+		setState(() {});
+	}
 
 	@override
 	void initState() {
@@ -53,39 +68,45 @@ class FileDetailsState extends State<FileDetailsWidget> {
 					),
 				),
 				Expanded(
-					child: ListView.builder(
-						itemCount: files.length,
-						itemBuilder: (BuildContext context, int index) {
-							final logic.Entity entity = files[index];
-							final bool chosen = selected == entity.root;
-							return SizedBox(
-								height: 32,
-								child: widgets.MaterialButton(
-									color: Colors.transparent,
-									padding: const EdgeInsets.only(left: 8),
-									selected: chosen,
-									onTap: () {
-										setState(() {
-											selected = entity.root;
-										});
-									},
-									onDoubleTap: entity.type == logic.DirectoryType.folder ? () {
-										(logic.current ?? logic.tabs.first).open(entity);
-									} : null,
-									child: Row(
-										children: [
-											entity.icon ?? widgets.FolderIcon(path: entity.root, size: 16),
-											const SizedBox(width: 8),
-											cell(entity.title, 220),
-											cell(tapah.dateText(entity.modified), 170, pad: true),
-											cell(kindText(entity), 150, pad: true),
-											cell(entity.type == logic.DirectoryType.folder ? '' : tapah.sizeText(entity.size), 110, pad: true, end: true),
-											cell('', 0, expand: true),
-										],
-									),
+					child: Stack(
+						children: [
+							Positioned.fill(
+								child: GestureDetector(
+									behavior: HitTestBehavior.opaque,
+									onTap: clearChosen,
 								),
-							);
-						},
+							),
+							ListView.builder(
+								itemCount: files.length,
+								itemBuilder: (BuildContext context, int index) {
+									final logic.Entity entity = files[index];
+									final bool chosen = folder().picked.contains(entity.root);
+									return SizedBox(
+										height: 32,
+										child: widgets.MaterialButton(
+											color: Colors.transparent,
+											padding: const EdgeInsets.only(left: 8),
+											selected: chosen,
+											onTap: () => choose(entity),
+											onDoubleTap: entity.type == logic.DirectoryType.folder ? () {
+												(logic.current ?? logic.tabs.first).open(entity);
+											} : null,
+											child: Row(
+												children: [
+													entity.icon ?? widgets.FolderIcon(path: entity.root, size: 16),
+													const SizedBox(width: 8),
+													cell(entity.title, 220),
+													cell(tapah.dateText(entity.modified), 170, pad: true),
+													cell(kindText(entity), 150, pad: true),
+													cell(entity.type == logic.DirectoryType.folder ? '' : tapah.sizeText(entity.size), 110, pad: true, end: true),
+													cell('', 0, expand: true),
+												],
+											),
+										),
+									);
+								},
+							),
+						],
 					),
 				),
 			],
@@ -99,7 +120,6 @@ class FileDetailsState extends State<FileDetailsWidget> {
 			if (files.isNotEmpty) {
 				setState(() {
 					files = <logic.Entity>[];
-					selected = null;
 				});
 			}
 			await directory.load();
@@ -153,9 +173,9 @@ class FileDetailsState extends State<FileDetailsWidget> {
 			if (order == logic.SortOrder.descending) return -result;
 			return result;
 		});
+		folder().trimPick(listed);
 		setState(() {
 			files = listed;
-			if (selected != null && listed.any((logic.Entity entity) => entity.root == selected) == false) selected = null;
 		});
 	}
 

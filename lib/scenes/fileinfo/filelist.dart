@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:tpexplorer/logic/entity.dart' as logic;
 import 'package:tpexplorer/logic/logic.dart' as logic;
@@ -14,7 +15,21 @@ class FileListWidget extends StatefulWidget {
 
 class FileListState extends State<FileListWidget> {
 	List<logic.Entity> files = <logic.Entity>[];
-	String? selected;
+
+	logic.Entity folder() {
+		final logic.Entity tab = logic.current ?? logic.tabs.first;
+		return tab.place ?? tab;
+	}
+
+	void choose(logic.Entity entity) {
+		folder().pick(files, entity, command: HardwareKeyboard.instance.isMetaPressed, shift: HardwareKeyboard.instance.isShiftPressed);
+		setState(() {});
+	}
+
+	void clearChosen() {
+		folder().clearPick();
+		setState(() {});
+	}
 
 	@override
 	void initState() {
@@ -32,34 +47,44 @@ class FileListState extends State<FileListWidget> {
 	Widget build(BuildContext context) {
 		const double rowHeight = 32;
 		const double columnWidth = 220;
-		return Padding(
-			padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-			child: LayoutBuilder(
-				builder: (BuildContext context, BoxConstraints constraints) {
-					final double height = constraints.maxHeight.isFinite ? constraints.maxHeight : rowHeight;
-					int rows = (height / rowHeight).floor();
-					if (rows < 1) rows = 1;
-					final int columns = files.isEmpty ? 0 : (files.length + rows - 1) ~/ rows;
-					return ListView.builder(
-						scrollDirection: Axis.horizontal,
-						itemCount: columns,
-						itemBuilder: (BuildContext context, int column) {
-							return SizedBox(
-								width: columnWidth,
-								child: Column(
-									crossAxisAlignment: CrossAxisAlignment.stretch,
-									children: [
-										for (int row = 0; row < rows; row++) if (column * rows + row < files.length) SizedBox(
-											height: rowHeight,
-											child: fileRow(files[column * rows + row]),
+		return Stack(
+			children: [
+				Positioned.fill(
+					child: GestureDetector(
+						behavior: HitTestBehavior.opaque,
+						onTap: clearChosen,
+					),
+				),
+				Padding(
+					padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+					child: LayoutBuilder(
+						builder: (BuildContext context, BoxConstraints constraints) {
+							final double height = constraints.maxHeight.isFinite ? constraints.maxHeight : rowHeight;
+							int rows = (height / rowHeight).floor();
+							if (rows < 1) rows = 1;
+							final int columns = files.isEmpty ? 0 : (files.length + rows - 1) ~/ rows;
+							return ListView.builder(
+								scrollDirection: Axis.horizontal,
+								itemCount: columns,
+								itemBuilder: (BuildContext context, int column) {
+									return SizedBox(
+										width: columnWidth,
+										child: Column(
+											crossAxisAlignment: CrossAxisAlignment.stretch,
+											children: [
+												for (int row = 0; row < rows; row++) if (column * rows + row < files.length) SizedBox(
+													height: rowHeight,
+													child: fileRow(files[column * rows + row]),
+												),
+											],
 										),
-									],
-								),
+									);
+								},
 							);
 						},
-					);
-				},
-			),
+					),
+				),
+			],
 		);
 	}
 
@@ -70,7 +95,6 @@ class FileListState extends State<FileListWidget> {
 			if (files.isNotEmpty) {
 				setState(() {
 					files = <logic.Entity>[];
-					selected = null;
 				});
 			}
 			await directory.load();
@@ -124,23 +148,19 @@ class FileListState extends State<FileListWidget> {
 			if (order == logic.SortOrder.descending) return -result;
 			return result;
 		});
+		folder().trimPick(listed);
 		setState(() {
 			files = listed;
-			if (selected != null && listed.any((logic.Entity entity) => entity.root == selected) == false) selected = null;
 		});
 	}
 
 	Widget fileRow(logic.Entity entity) {
-		final bool chosen = selected == entity.root;
+		final bool chosen = folder().picked.contains(entity.root);
 		return widgets.MaterialButton(
 			color: Colors.transparent,
 			padding: const EdgeInsets.symmetric(horizontal: 8),
 			selected: chosen,
-			onTap: () {
-				setState(() {
-					selected = entity.root;
-				});
-			},
+			onTap: () => choose(entity),
 			onDoubleTap: entity.type == logic.DirectoryType.folder ? () {
 				(logic.current ?? logic.tabs.first).open(entity);
 			} : null,

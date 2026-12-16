@@ -34,7 +34,52 @@ class Entity {
 	List<Entity> history = <Entity>[];
 	int historyIndex = -1;
 	String search = '';
+	Set<String> picked = <String>{};
+	String? pickAnchor;
 	Future<void>? reading;
+
+	void pick(List<Entity> visible, Entity entity, {required bool command, required bool shift}) {
+		if (command && shift == false) {
+			if (picked.contains(entity.root)) {
+				picked.remove(entity.root);
+			} else {
+				picked.add(entity.root);
+			}
+			pickAnchor = entity.root;
+			return;
+		}
+		if (shift && pickAnchor != null) {
+			final int start = visible.indexWhere((Entity item) => item.root == pickAnchor);
+			final int end = visible.indexWhere((Entity item) => item.root == entity.root);
+			if (start >= 0 && end >= 0) {
+				final int from = start < end ? start : end;
+				final int to = start < end ? end : start;
+				picked.clear();
+				for (int index = from; index <= to; index++) {
+					picked.add(visible[index].root);
+				}
+				return;
+			}
+		}
+		picked
+			..clear()
+			..add(entity.root);
+		pickAnchor = entity.root;
+	}
+
+	void clearPick() {
+		picked.clear();
+		pickAnchor = null;
+	}
+
+	void trimPick(List<Entity> visible) {
+		final Set<String> roots = <String>{};
+		for (final Entity entity in visible) {
+			roots.add(entity.root);
+		}
+		picked.removeWhere((String path) => roots.contains(path) == false);
+		if (pickAnchor != null && roots.contains(pickAnchor) == false) pickAnchor = null;
+	}
 
 	Future<void> load() async {
 		final bool again = root.isEmpty && (type == DirectoryType.network || type == DirectoryType.recent);
