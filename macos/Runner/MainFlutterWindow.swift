@@ -99,9 +99,11 @@ func fileInfos(paths: [String]) -> [[String: Any]] {
 		let kind = values?.localizedTypeDescription ?? ""
 		var author = ""
 		var title = ""
+		var display = ""
 		if let item = MDItemCreate(kCFAllocatorDefault, path as CFString) {
 			author = mdText(item, kMDItemAuthors)
 			title = mdText(item, kMDItemTitle)
+			display = mdText(item, kMDItemDisplayName)
 		}
 		return [
 			"path": path,
@@ -110,6 +112,7 @@ func fileInfos(paths: [String]) -> [[String: Any]] {
 			"tag": tags,
 			"title": title,
 			"kind": kind,
+			"display": display,
 		]
 	}
 }

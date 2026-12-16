@@ -11,3 +11,4 @@ List<SidebarEntry> favoriteFolders = <SidebarEntry>[];
 List<SidebarEntry> locations = <SidebarEntry>[];
 List<SidebarEntry> sidebarTags = <SidebarEntry>[];
 List<String> computers = <String>[];
+List<String> recents = <String>[];

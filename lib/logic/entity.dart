@@ -37,7 +37,8 @@ class Entity {
 	Future<void>? reading;
 
 	Future<void> load() async {
-		if (read && (type != DirectoryType.network || root.isNotEmpty)) return;
+		final bool again = root.isEmpty && (type == DirectoryType.network || type == DirectoryType.recent);
+		if (read && again == false) return;
 		if (reading != null) {
 			await reading;
 			return;
@@ -70,6 +71,34 @@ class Entity {
 			keep();
 			return;
 		}
+		if (type == DirectoryType.recent && root.isEmpty) {
+			await tapah.getRecents();
+			final List<Entity> listed = <Entity>[];
+			for (final String path in tapah.recents) {
+				final String name = path.split('/').last;
+				if (name.isEmpty) continue;
+				io.FileSystemEntityType kind = io.FileSystemEntityType.notFound;
+				try {
+					kind = io.FileSystemEntity.typeSync(path);
+				} catch (error) {
+					continue;
+				}
+				if (kind == io.FileSystemEntityType.notFound) continue;
+				final bool app = name.toLowerCase().endsWith('.app');
+				final Entity child = Entity();
+				child.type = kind == io.FileSystemEntityType.directory && app == false ? DirectoryType.folder : DirectoryType.file;
+				child.icon = null;
+				child.parent = this;
+				child.root = path;
+				child.title = name;
+				listed.add(child);
+			}
+			await fillInfos(listed);
+			entities = listed;
+			read = true;
+			keep();
+			return;
+		}
 		if (root.isEmpty || root.startsWith('smb://')) {
 			read = true;
 			return;
@@ -93,8 +122,15 @@ class Entity {
 			return;
 		}
 		if (root != loading) return;
-		final List<Object?> raw = await tapah.getFileInfos(listed.map((Entity entity) => entity.root).toList());
+		await fillInfos(listed);
 		if (root != loading) return;
+		entities = listed;
+		read = true;
+		keep();
+	}
+
+	Future<void> fillInfos(List<Entity> listed) async {
+		final List<Object?> raw = await tapah.getFileInfos(listed.map((Entity entity) => entity.root).toList());
 		final Map<String, Map> infos = <String, Map>{};
 		for (final Object? entry in raw) {
 			if (entry is! Map) continue;
@@ -109,11 +145,13 @@ class Entity {
 			final Object? tag = loaded?['tag'];
 			final Object? title = loaded?['title'];
 			final Object? kind = loaded?['kind'];
+			final Object? display = loaded?['display'];
 			child.created = created is int ? created : created is double ? created.toInt() : 0;
 			child.author = author is String ? author : '';
 			child.tag = tag is String ? tag : '';
 			child.docTitle = title is String ? title : '';
 			child.kind = kind is String ? kind : '';
+			if (child.title.toLowerCase().endsWith('.app') && display is String && display.isNotEmpty) child.title = display;
 			try {
 				final io.FileStat stat = io.FileStat.statSync(child.root);
 				child.modified = stat.modified.millisecondsSinceEpoch;
@@ -123,9 +161,6 @@ class Entity {
 				child.size = 0;
 			}
 		}
-		entities = listed;
-		read = true;
-		keep();
 	}
 
 	void keep() {

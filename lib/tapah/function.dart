@@ -231,3 +231,31 @@ Future<void> getComputers() async {
 		}
 	}
 }
+
+Future<void> getRecents() async {
+	if (recents.isNotEmpty) return;
+	try {
+		final ProcessResult result = await Process.run('mdfind', <String>['-attr', 'kMDItemLastUsedDate', 'kMDItemLastUsedDate >= \$time.today(-7)']);
+		if (result.exitCode != 0 || result.stdout is! String) return;
+		final List<({String path, DateTime used})> found = <({String path, DateTime used})>[];
+		for (final String line in (result.stdout as String).split('\n')) {
+			const String mark = '   kMDItemLastUsedDate = ';
+			final int index = line.indexOf(mark);
+			if (index <= 0) continue;
+			final String path = line.substring(0, index);
+			String raw = line.substring(index + mark.length).trim().replaceFirst(' ', 'T');
+			final int zone = raw.lastIndexOf(' ');
+			if (zone > 0) raw = raw.replaceRange(zone, zone + 1, '');
+			if (RegExp(r'[+-]\d{4}$').hasMatch(raw)) raw = '${raw.substring(0, raw.length - 2)}:${raw.substring(raw.length - 2)}';
+			final DateTime? used = DateTime.tryParse(raw);
+			if (path.isEmpty || used == null) continue;
+			found.add((path: path, used: used));
+		}
+		found.sort((({String path, DateTime used}) a, ({String path, DateTime used}) b) => b.used.compareTo(a.used));
+		for (final ({String path, DateTime used}) item in found) {
+			recents.add(item.path);
+		}
+	} catch (error) {
+		return;
+	}
+}
