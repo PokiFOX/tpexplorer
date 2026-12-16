@@ -1,9 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ffi';
-import 'dart:io' show Platform;
+import 'dart:io';
+import 'dart:math';
 import 'package:flutter/services.dart';
 
-import 'package:bonsoir/bonsoir.dart';
 import 'package:disk_kit/disk_kit.dart';
 
 import 'package:tpexplorer/tapah/class.dart';
@@ -136,32 +137,97 @@ Future<bool> getLocations() async {
 	}
 }
 
+String messageId() {
+	final Random random = Random();
+	final List<int> bytes = List<int>.generate(16, (int index) => random.nextInt(256));
+	bytes[6] = (bytes[6] & 0x0f) | 0x40;
+	bytes[8] = (bytes[8] & 0x3f) | 0x80;
+	final String hex = bytes.map((int byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+	return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+}
+
 Future<void> getComputers() async {
 	if (computers.isNotEmpty) return;
-	final BonsoirDiscovery discovery = BonsoirDiscovery(type: '_smb._tcp', printLogs: false);
-	StreamSubscription<BonsoirDiscoveryEvent>? subscription;
+	final Set<String> names = <String>{};
+	final List<RawDatagramSocket> sockets = <RawDatagramSocket>[];
+	final HttpClient client = HttpClient();
 	try {
-		await discovery.initialize();
-		final Set<String> names = <String>{};
-		subscription = discovery.eventStream?.listen((BonsoirDiscoveryEvent event) {
-			if (event is BonsoirDiscoveryServiceFoundEvent) {
-				final String name = event.service.name;
-				if (name.isNotEmpty) names.add(name);
+		final List<InternetAddress> locals = <InternetAddress>[];
+		for (final NetworkInterface interface in await NetworkInterface.list()) {
+			for (final InternetAddress address in interface.addresses) {
+				if (address.type != InternetAddressType.IPv4 || address.isLoopback) continue;
+				if (address.address.startsWith('169.254.')) continue;
+				locals.add(address);
 			}
-		});
-		await discovery.start();
-		await Future<void>.delayed(const Duration(seconds: 2));
-		await subscription?.cancel();
-		subscription = null;
-		await discovery.stop();
+		}
+		final Map<String, String> hosts = <String, String>{};
+		final RegExp endpoint = RegExp(r'Address>(urn:uuid:[^<]+)<');
+		final RegExp address = RegExp(r'XAddrs>([^<]+)<');
+		for (final InternetAddress local in locals) {
+			final RawDatagramSocket socket = await RawDatagramSocket.bind(local, 0);
+			sockets.add(socket);
+			socket.readEventsEnabled = true;
+			socket.listen((RawSocketEvent event) {
+				if (event != RawSocketEvent.read) return;
+				Datagram? datagram = socket.receive();
+				while (datagram != null) {
+					final String text = utf8.decode(datagram.data, allowMalformed: true);
+					final RegExpMatch? target = endpoint.firstMatch(text);
+					final RegExpMatch? place = address.firstMatch(text);
+					if (target != null && place != null) hosts[target.group(1)!] = place.group(1)!.split(' ').first;
+					datagram = socket.receive();
+				}
+			});
+		}
+		await Future<void>.delayed(const Duration(milliseconds: 50));
+		final InternetAddress group = InternetAddress('239.255.255.250');
+		for (int turn = 0; turn < 3; turn++) {
+			final String probe = '<?xml version="1.0" encoding="utf-8"?>'
+				'<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsd="http://schemas.xmlsoap.org/ws/2005/04/discovery">'
+				'<soap:Header><wsa:Action>http://schemas.xmlsoap.org/ws/2005/04/discovery/Probe</wsa:Action>'
+				'<wsa:MessageID>urn:uuid:${messageId()}</wsa:MessageID>'
+				'<wsa:To>urn:schemas-xmlsoap-org:ws:2005:04:discovery</wsa:To></soap:Header>'
+				'<soap:Body><wsd:Probe><wsd:Types xmlns:pub="http://schemas.microsoft.com/windows/pub/2005/07">pub:Computer</wsd:Types></wsd:Probe></soap:Body>'
+				'</soap:Envelope>';
+			final List<int> packet = utf8.encode(probe);
+			for (final RawDatagramSocket socket in sockets) {
+				socket.send(packet, group, 3702);
+			}
+			await Future<void>.delayed(const Duration(seconds: 1));
+		}
+		final RegExp computer = RegExp(r'Computer>([^<]+)<');
+		await Future.wait(hosts.entries.map((MapEntry<String, String> host) async {
+			try {
+				final HttpClientRequest request = await client.postUrl(Uri.parse(host.value)).timeout(const Duration(seconds: 2));
+				request.headers.set(HttpHeaders.contentTypeHeader, 'application/soap+xml; charset=utf-8');
+				request.add(utf8.encode(
+					'<?xml version="1.0" encoding="utf-8"?>'
+					'<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://schemas.xmlsoap.org/ws/2004/08/addressing">'
+					'<s:Header><a:Action s:mustUnderstand="1">http://schemas.xmlsoap.org/ws/2004/09/transfer/Get</a:Action>'
+					'<a:MessageID>urn:uuid:${messageId()}</a:MessageID>'
+					'<a:To s:mustUnderstand="1">${host.key}</a:To>'
+					'<a:ReplyTo><a:Address>http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous</a:Address></a:ReplyTo>'
+					'</s:Header><s:Body/></s:Envelope>',
+				));
+				final HttpClientResponse response = await request.close().timeout(const Duration(seconds: 2));
+				final String body = await response.transform(utf8.decoder).join();
+				if (response.statusCode != 200) return;
+				final RegExpMatch? matched = computer.firstMatch(body);
+				if (matched == null) return;
+				final String name = matched.group(1)!.split('/').first.trim();
+				if (name.isNotEmpty) names.add(name);
+			} catch (error) {
+				return;
+			}
+		}));
 		if (computers.isNotEmpty) return;
 		computers.addAll(names);
 	} catch (error) {
-		await subscription?.cancel();
-		try {
-			await discovery.stop();
-		} catch (stopError) {
-			return;
+		return;
+	} finally {
+		client.close(force: true);
+		for (final RawDatagramSocket socket in sockets) {
+			socket.close();
 		}
 	}
 }

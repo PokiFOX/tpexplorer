@@ -74,7 +74,7 @@ class FileDetailsState extends State<FileDetailsWidget> {
 									} : null,
 									child: Row(
 										children: [
-											widgets.FolderIcon(path: entity.root, size: 16),
+											entity.icon ?? widgets.FolderIcon(path: entity.root, size: 16),
 											const SizedBox(width: 8),
 											cell(entity.title, 220),
 											cell(tapah.dateText(entity.modified), 170, pad: true),

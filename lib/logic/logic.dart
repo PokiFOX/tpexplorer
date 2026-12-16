@@ -4,7 +4,7 @@ import 'package:tpexplorer/logic/entity.dart';
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/data.dart' as tapah;
 import 'package:tpexplorer/tapah/function.dart' as tapah;
-import 'package:tpexplorer/widgets/foldericon.dart';
+import 'package:tpexplorer/widgets/foldericon.dart' as widgets;
 
 enum DirectoryType {
 	folder,
@@ -90,7 +90,7 @@ Future<void> getLocations() async {
 	sidebars.add(Entity()..type = DirectoryType.folder..title = 'Movies'..root = '$home/Movies'..icon = const Icon(Icons.movie_outlined, size: 18));
 	for (final tapah.SidebarEntry entry in tapah.favoriteFolders) {
 		if (fixed.contains(entry.name)) continue;
-		sidebars.add(Entity()..type = DirectoryType.folder..title = entry.name..root = entry.path ?? ''..icon = FolderIcon(path: entry.path ?? ''));
+		sidebars.add(Entity()..type = DirectoryType.folder..title = entry.name..root = entry.path ?? ''..icon = widgets.FolderIcon(path: entry.path ?? ''));
 	}
 	sidebars.add(Entity()..type = DirectoryType.group..title = 'Locations'..root = ''..icon = null);
 	sidebars.add(Entity()..type = DirectoryType.disk..title = '/'..root = '/'..icon = const Icon(Icons.laptop_mac, size: 18));

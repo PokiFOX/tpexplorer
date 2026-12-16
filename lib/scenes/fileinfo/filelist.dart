@@ -146,7 +146,7 @@ class FileListState extends State<FileListWidget> {
 			} : null,
 			child: Row(
 				children: [
-					widgets.FolderIcon(path: entity.root, size: 16),
+					entity.icon ?? widgets.FolderIcon(path: entity.root, size: 16),
 					const SizedBox(width: 8),
 					Expanded(
 						child: Text(entity.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.black)),

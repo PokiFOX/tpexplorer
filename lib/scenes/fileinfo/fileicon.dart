@@ -142,7 +142,7 @@ class FileIconState extends State<FileIconWidget> {
 					} : null,
 					child: small ? Row(
 						children: [
-							widgets.FolderIcon(path: entity.root, size: side),
+							entity.type == logic.DirectoryType.network ? Icon(Icons.computer, size: side) : widgets.FolderIcon(path: entity.root, size: side),
 							const SizedBox(width: 8),
 							Expanded(
 								child: Text(entity.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.black)),
@@ -150,7 +150,7 @@ class FileIconState extends State<FileIconWidget> {
 						],
 					) : Column(
 						children: [
-							widgets.FolderIcon(path: entity.root, size: side),
+							entity.type == logic.DirectoryType.network ? Icon(Icons.computer, size: side) : widgets.FolderIcon(path: entity.root, size: side),
 							const SizedBox(height: 6),
 							Expanded(
 								child: Text(entity.title, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, height: 1.2, color: Colors.black)),

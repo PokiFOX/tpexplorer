@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io' as io;
-
 import 'package:flutter/material.dart';
 
-import 'package:tpexplorer/logic/logic.dart';
 import 'package:tpexplorer/tapah/class.dart' as tapah;
+import 'package:tpexplorer/tapah/data.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
 import 'package:tpexplorer/tapah/function.dart' as tapah;
-import 'package:tpexplorer/widgets/foldericon.dart';
+import 'package:tpexplorer/logic/logic.dart';
+import 'package:tpexplorer/widgets/foldericon.dart' as widgets;
 
 class Entity {
 	Entity() {
@@ -37,7 +37,7 @@ class Entity {
 	Future<void>? reading;
 
 	Future<void> load() async {
-		if (read) return;
+		if (read && (type != DirectoryType.network || root.isNotEmpty)) return;
 		if (reading != null) {
 			await reading;
 			return;
@@ -53,7 +53,24 @@ class Entity {
 	}
 
 	Future<void> readFolder() async {
-		if (root.isEmpty) {
+		if (type == DirectoryType.network && root.isEmpty) {
+			await tapah.getComputers();
+			final List<Entity> listed = <Entity>[];
+			for (final String name in tapah.computers) {
+				final Entity child = Entity();
+				child.type = DirectoryType.network;
+				child.icon = const Icon(Icons.computer, size: 16);
+				child.parent = this;
+				child.root = 'smb://$name';
+				child.title = name;
+				listed.add(child);
+			}
+			entities = listed;
+			read = true;
+			keep();
+			return;
+		}
+		if (root.isEmpty || root.startsWith('smb://')) {
 			read = true;
 			return;
 		}
@@ -219,7 +236,7 @@ class Entity {
 		title = child.title;
 		root = child.root;
 		color = child.color;
-		icon = child.icon ?? (child.root.isEmpty ? null : FolderIcon(path: child.root, size: 18));
+		icon = child.icon ?? (child.root.isEmpty ? null : widgets.FolderIcon(path: child.root, size: 18));
 		current = this;
 		child.load().then((_) {
 			if (place != child) return;
@@ -241,7 +258,10 @@ class Entity {
 		while (target.length > 1 && target.endsWith('/')) {
 			target = target.substring(0, target.length - 1);
 		}
-		if (target.isEmpty) return <Entity>[];
+		if (target.isEmpty) {
+			if (title.isEmpty) return <Entity>[];
+			return <Entity>[this];
+		}
 		Entity? anchor = top;
 		bool rooted = anchor != null && anchor.root.isNotEmpty && (anchor.root == '/' ? target.startsWith('/') : (target == anchor.root || target.startsWith('${anchor.root}/')));
 		if (rooted == false) {
