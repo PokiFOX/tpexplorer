@@ -7,6 +7,7 @@ import 'package:tpexplorer/logic/entity.dart' as logic;
 import 'package:tpexplorer/scenes/detail.dart' as scenes;
 import 'package:tpexplorer/scenes/status.dart' as scenes;
 import 'package:tpexplorer/scenes/tabctrl.dart' as scenes;
+import 'package:tpexplorer/scenes/task.dart' as scenes;
 
 class MainPageWidget extends StatefulWidget {
 	const MainPageWidget({super.key});
@@ -44,18 +45,23 @@ class MainPageState extends State<MainPageWidget> with tapah.Callback {
 			backgroundColor: Colors.grey[200],
 			body: Padding(
 				padding: const EdgeInsets.only(top: 8),
-				child: Column(
+				child: Stack(
 					children: [
-						scenes.TabCtrlWidget(),
-						Expanded(
-							child: IndexedStack(
-								index: index < 0 ? 0 : index,
-								children: [
-									for (final tab in logic.tabs) scenes.DetailPage(key: ValueKey(tab)),
-								],
-							),
+						Column(
+							children: [
+								scenes.TabCtrlWidget(),
+								Expanded(
+									child: IndexedStack(
+										index: index < 0 ? 0 : index,
+										children: [
+											for (final tab in logic.tabs) scenes.DetailPage(key: ValueKey(tab)),
+										],
+									),
+								),
+								scenes.StatusWidget(),
+							],
 						),
-						scenes.StatusWidget(),
+						scenes.TaskQueueWidget(),
 					],
 				),
 			),

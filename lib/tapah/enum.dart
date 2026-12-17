@@ -10,10 +10,12 @@ enum SceneID {
 	folder,
 	files,
 	status,
+	task,
 }
 
 enum EventType {
 	none,
 	selectfolder,
 	view,
+	task,
 }
