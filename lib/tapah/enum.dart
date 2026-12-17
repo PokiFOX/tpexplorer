@@ -18,4 +18,5 @@ enum EventType {
 	selectfolder,
 	view,
 	task,
+	clip,
 }

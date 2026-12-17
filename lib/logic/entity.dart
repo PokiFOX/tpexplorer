@@ -46,6 +46,7 @@ class Entity {
 				picked.add(entity.root);
 			}
 			pickAnchor = entity.root;
+			tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.clip);
 			return;
 		}
 		if (shift && pickAnchor != null) {
@@ -58,6 +59,7 @@ class Entity {
 				for (int index = from; index <= to; index++) {
 					picked.add(visible[index].root);
 				}
+				tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.clip);
 				return;
 			}
 		}
@@ -65,20 +67,26 @@ class Entity {
 			..clear()
 			..add(entity.root);
 		pickAnchor = entity.root;
+		tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.clip);
 	}
 
 	void clearPick() {
 		picked.clear();
 		pickAnchor = null;
+		tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.clip);
 	}
 
 	void trimPick(List<Entity> visible) {
+		final int before = picked.length;
+		final String? anchor = pickAnchor;
 		final Set<String> roots = <String>{};
 		for (final Entity entity in visible) {
 			roots.add(entity.root);
 		}
 		picked.removeWhere((String path) => roots.contains(path) == false);
 		if (pickAnchor != null && roots.contains(pickAnchor) == false) pickAnchor = null;
+		if (picked.length == before && pickAnchor == anchor) return;
+		tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.clip);
 	}
 
 	Future<void> load() async {

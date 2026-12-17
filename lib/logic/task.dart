@@ -69,6 +69,44 @@ class TaskQueue {
 	Queue<Task> tasks = Queue<Task>();
 	List<Entity> entities = <Entity>[];
 	TaskType type = TaskType.none;
+	bool open = false;
+	bool held = false;
+
+	void copy() {
+		final folder = (current ?? tabs.first).place ?? (current ?? tabs.first);
+		if (folder.picked.isEmpty) return;
+		entities = <Entity>[];
+		for (final Entity entity in folder.entities) {
+			if (folder.picked.contains(entity.root) == false) continue;
+			entities.add(entity);
+		}
+		type = TaskType.copy;
+		tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.clip);
+	}
+
+	void cut() {
+		final folder = (current ?? tabs.first).place ?? (current ?? tabs.first);
+		if (folder.picked.isEmpty) return;
+		entities = <Entity>[];
+		for (final Entity entity in folder.entities) {
+			if (folder.picked.contains(entity.root) == false) continue;
+			entities.add(entity);
+		}
+		type = TaskType.move;
+		tapah.EventManager().call(tapah.SceneID.mainpage, tapah.EventType.clip);
+	}
+
+	Future<void> replace(String dst) async {
+		for (final Entity entity in entities) {
+			if (entity.root.isEmpty) continue;
+			final String name = entity.root.split('/').last;
+			final String target = dst == '/' ? '/$name' : '$dst/$name';
+			final FileSystemEntityType kind = await FileSystemEntity.type(target, followLinks: false);
+			if (kind == FileSystemEntityType.notFound) continue;
+			tasks.add(Task(type: TaskType.delete, src: target, dst: target));
+		}
+		await add(dst);
+	}
 
 	Future<void> add(String dst) async {
 		if (entities.isEmpty || type == TaskType.none) return;
@@ -83,21 +121,26 @@ class TaskQueue {
 					continue;
 				}
 				tasks.add(Task(type: TaskType.create, src: src, dst: target));
-				tasks.add(Task(type: type, src: src, dst: target));
 				final List<FileSystemEntity> found = await Directory(src).list(recursive: true, followLinks: false).toList();
 				found.sort((FileSystemEntity a, FileSystemEntity b) => a.path.split('/').length.compareTo(b.path.split('/').length));
 				for (final FileSystemEntity item in found) {
 					if (item is! File && item is! Directory) continue;
 					final String relative = item.path.substring(src.length);
 					final String childDst = target == '/' ? relative : '$target$relative';
-					if (item is Directory) tasks.add(Task(type: TaskType.create, src: item.path, dst: childDst));
+					if (item is Directory) {
+						tasks.add(Task(type: TaskType.create, src: item.path, dst: childDst));
+						continue;
+					}
 					tasks.add(Task(type: type, src: item.path, dst: childDst));
 				}
 			}
 		} finally {
-			tapah.EventManager().call(tapah.SceneID.task, tapah.EventType.task);
+			open = true;
+			held = false;
+			tapah.EventManager().call(tapah.SceneID.none, tapah.EventType.task);
 		}
 	}
 }
 
 TaskQueue taskQueue = TaskQueue();
+final GlobalKey taskButtonKey = GlobalKey();

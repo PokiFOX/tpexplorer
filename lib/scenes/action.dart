@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'package:tpexplorer/tapah/class.dart' as tapah;
 import 'package:tpexplorer/tapah/enum.dart' as tapah;
 import 'package:tpexplorer/logic/logic.dart' as logic;
+import 'package:tpexplorer/logic/entity.dart' as logic;
+import 'package:tpexplorer/logic/task.dart' as logic;
 import 'package:tpexplorer/logic/button/sort.dart' as logic;
 import 'package:tpexplorer/logic/button/view.dart' as logic;
 import 'package:tpexplorer/widgets/button.dart' as widgets;
@@ -28,8 +32,46 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 		super.dispose();
 	}
 
+	Future<void> paste() async {
+		final folder = (logic.current ?? logic.tabs.first).place ?? (logic.current ?? logic.tabs.first);
+		if (logic.taskQueue.entities.isEmpty || folder.root.isEmpty) return;
+		bool clash = false;
+		for (final logic.Entity entity in logic.taskQueue.entities) {
+			if (entity.root.isEmpty) continue;
+			final String name = entity.root.split('/').last;
+			final String target = folder.root == '/' ? '/$name' : '${folder.root}/$name';
+			final FileSystemEntityType kind = await FileSystemEntity.type(target, followLinks: false);
+			if (kind != FileSystemEntityType.notFound) clash = true;
+		}
+		if (clash) {
+			if (mounted == false) return;
+			final String? choice = await showDialog<String>(
+				context: context,
+				builder: (BuildContext dialogContext) {
+					return AlertDialog(
+						title: const Text('目标已存在'),
+						actions: [
+							TextButton(onPressed: () => Navigator.pop(dialogContext, 'overwrite'), child: const Text('覆盖')),
+							TextButton(onPressed: () => Navigator.pop(dialogContext, 'replace'), child: const Text('替换')),
+							TextButton(onPressed: () => Navigator.pop(dialogContext, 'cancel'), child: const Text('取消')),
+						],
+					);
+				},
+			);
+			if (choice == null || choice == 'cancel') return;
+			if (choice == 'replace') {
+				logic.taskQueue.replace(folder.root);
+				return;
+			}
+		}
+		logic.taskQueue.add(folder.root);
+	}
+
 	@override
 	Widget build(BuildContext context) {
+		final folder = (logic.current ?? logic.tabs.first).place ?? (logic.current ?? logic.tabs.first);
+		final Color clipColor = folder.picked.isNotEmpty ? Colors.black : Colors.grey[600]!;
+		final Color pasteColor = logic.taskQueue.entities.isNotEmpty && folder.root.isNotEmpty ? Colors.black : Colors.grey[600]!;
 		return Container(
 			height: 50,
 			color: Colors.white,
@@ -54,20 +96,20 @@ class ActionState extends State<ActionWidget> with tapah.Callback {
 					const SizedBox(width: 20),
 					widgets.MaterialButton(
 						padding: EdgeInsets.all(8),
-						onTap: () {},
-						child: Icon(Icons.content_cut, size: 18, color: Colors.grey[600]!,),
+						onTap: logic.taskQueue.cut,
+						child: Icon(Icons.content_cut, size: 18, color: clipColor),
 					),
 					const SizedBox(width: 8),
 					widgets.MaterialButton(
 						padding: EdgeInsets.all(8),
-						onTap: () {},
-						child: Icon(Icons.content_copy, size: 18, color: Colors.grey[600]!,),
+						onTap: logic.taskQueue.copy,
+						child: Icon(Icons.content_copy, size: 18, color: clipColor),
 					),
 					const SizedBox(width: 8),
 					widgets.MaterialButton(
 						padding: EdgeInsets.all(8),
-						onTap: () {},
-						child: Icon(Icons.content_paste, size: 18, color: Colors.grey[600]!,),
+						onTap: paste,
+						child: Icon(Icons.content_paste, size: 18, color: pasteColor),
 					),
 					const SizedBox(width: 8),
 					widgets.MaterialButton(
